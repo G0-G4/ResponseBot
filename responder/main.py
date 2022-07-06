@@ -1,9 +1,9 @@
-from selenium import webdriver
-from Bot import Bot
+from classes.Bots.Bots import WbBot
+from classes.Pages.Pages import WbPage
+from classes.Pages.Constants import URL
 import time
 
-url="https://seller.wildberries.ru/feedback-question/feedbacks/not-answered-feedbacks"
-bot = Bot(url)
-bot.authorize()
-time.sleep(20)
-bot.respond()
+
+page = WbPage(URL)
+bot = WbBot(page, "answers.json")
+bot.process()

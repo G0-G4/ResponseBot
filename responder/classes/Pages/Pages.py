@@ -1,0 +1,85 @@
+from selenium import webdriver
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.by import By
+import time
+import pickle
+
+from .Constants import *
+
+class Page:
+    
+    def __init__(self, url):
+        self.url = url
+        # self.driver = webdriver.Chrome(executable_path="D:\\gog\\projects\\wbresponder\\chromeDriver\\chromedriver.exe")
+        self.driver = webdriver.Firefox(executable_path=FIREFOX_DRIVER_PATH)
+        self.wait = WebDriverWait(self.driver, 20)
+
+    def add_cookies(self):
+        cookies = pickle.load(open(COOKIES_PATH, "rb"))
+        for cookie in cookies:
+            self.driver.add_cookie(cookie)
+    
+    def authorize(self):
+        self.driver.get(self.url)
+        self.add_cookies()
+        # input(">>>")
+        # pickle.dump(self.driver.get_cookies() , open("cookies.pkl","wb"))
+
+    def check_page(self):
+        ...
+
+    def get_stars(self):
+        ...
+
+    def get_input_fields(self):
+        ...
+
+    def get_next_button(self):
+        ...
+
+    def implicitly_wait(self, seconds):
+        self.driver.implicitly_wait(seconds)
+
+    def get_comments(self):
+        ...
+
+
+class WbPage(Page):
+
+    def __init__(self, url):
+        super().__init__(url)
+
+    def check_page(self):
+        return bool(self.driver.find_elements(By.XPATH, TITLE_X))
+    
+    def get_stars(self):
+        articles = self.driver.find_elements(By.CLASS_NAME,
+            ARTICLE_CONTAINER_CLASS_NAME)
+        stars = []
+        for article in articles:
+            s = article.find_elements(By.XPATH, ACTIVE_STAR_X)
+            stars.append(len(s))
+        return stars
+
+    def get_input_fields(self):
+        input_fields = self.driver.find_elements(By.TAG_NAME, TEXTAREA_TAG)
+        return input_fields
+
+    def get_open_buttons(self):
+        open_buttons = self.driver.find_elements(By.CLASS_NAME,
+            OPEN_BUTTON_CLASS_NAME)
+        return open_buttons
+
+    def get_submit_buttons(self):
+        submit_buttons = self.driver.find_elements(By.XPATH,
+            SUBMIT_BUTTON_X)
+        return submit_buttons
+
+    def get_next_button(self):
+        next_button = self.driver.find_elements(By.XPATH, NEXT_BUTTON_X)
+        return next_button[0] if next_button else None
+
+    def get_comments(self):
+        comments = self.driver.find_elements(By.XPATH, COMMENT_X)
+        comments = list(map(lambda x: x.text, comments))
+        return comments
