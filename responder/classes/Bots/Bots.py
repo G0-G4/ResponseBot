@@ -1,8 +1,6 @@
 from ..Pages.Pages import Page, WbPage
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
-from ..Pages.Constants import TEXTAREA_TAG
 import time
 import json
 import random
@@ -14,7 +12,9 @@ class Bot:
         self.page = page
         with open (answer_file, 'r', encoding='utf-8') as f:
             self.answers = json.load(f)
-        self.page.authorize()
+
+    def authorize(self, cookies_path):
+        self.page.authorize(cookies_path)
         self.implicitly_wait(30)
     
     def process_page():
@@ -38,9 +38,8 @@ class WbBot(Bot):
     def __init__(self, page: WbPage, answer_file):
         super().__init__(page, answer_file)
 
-    def process_page(self):
+    def process_page(self, event):
         time.sleep(5)
-
         stars = self.page.get_stars()
         fields = self.page.get_input_fields()
         open_buttons = self.page.get_open_buttons()
@@ -54,13 +53,18 @@ class WbBot(Bot):
             answer = self.generate_answer(star)
             # time.sleep(0.1)
             self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
-            with open('res.txt', 'a', encoding="utf-8") as f:
-                f.write(comment + '\n' + answer + '\n')
+            # with open('res.txt', 'a', encoding="utf-8") as f:
+            #     f.write(comment + '\n' + answer + '\n')
+            if event.is_set():
+                return
 
-    def process(self):
-        self.process_page()
+    def process(self, window, event, key):
+        self.process_page(event)
         while button_next := self.page.get_next_button():
             self.page.wait.until(EC.element_to_be_clickable(button_next)).click()
-            self.process_page()
-        print('END!!!')
+            self.process_page(event)
+            window.write_event_value(key, '')
+            if event.is_set():
+                break
+        # print('END!!!')
             

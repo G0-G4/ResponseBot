@@ -1,6 +1,5 @@
 URL = "https://seller.wildberries.ru/feedback-question/feedbacks/not-answered-feedbacks"
-FIREFOX_DRIVER_PATH = "firefoxDriver\\geckodriver.exe"
-COOKIES_PATH = "cookies\cookies.pkl"
+FIREFOX_DRIVER_PATH = r"firefoxDriver\geckodriver.exe"
 ARTICLE_CONTAINER_CLASS_NAME = "cardArticlesContainer__twEzpZb8wR"
 ACTIVE_STAR_X = ".//div[@class = 'starActive__3Io2s_fNwy one__2zmjnX6XEW']"
 TEXTAREA_TAG  = "textarea"

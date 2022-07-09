@@ -1,7 +1,6 @@
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
-import time
 import pickle
 
 from .Constants import *
@@ -14,14 +13,17 @@ class Page:
         self.driver = webdriver.Firefox(executable_path=FIREFOX_DRIVER_PATH)
         self.wait = WebDriverWait(self.driver, 20)
 
-    def add_cookies(self):
-        cookies = pickle.load(open(COOKIES_PATH, "rb"))
+    def close(self):
+        self.driver.close()
+
+    def add_cookies(self, cookies_path):
+        cookies = pickle.load(open(cookies_path, "rb"))
         for cookie in cookies:
             self.driver.add_cookie(cookie)
     
-    def authorize(self):
+    def authorize(self, cookies_path):
         self.driver.get(self.url)
-        self.add_cookies()
+        self.add_cookies(cookies_path)
         # input(">>>")
         # pickle.dump(self.driver.get_cookies() , open("cookies.pkl","wb"))
 

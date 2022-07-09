@@ -1,9 +1,93 @@
 from classes.Bots.Bots import WbBot
 from classes.Pages.Pages import WbPage
 from classes.Pages.Constants import URL
-import time
+import PySimpleGUI as sg
+import threading
+import json
 
 
-page = WbPage(URL)
-bot = WbBot(page, "answers.json")
-bot.process()
+
+sg.theme('TealMono')
+
+SETTINGS = r'settings\settings.json'
+NAME = 'wbResponder'
+
+with open (SETTINGS, 'r', encoding='utf-8') as f:
+    settings = json.load(f)
+
+menu = [
+    ['answer file', ['choose']],
+    ['!options'],
+    ['help', ['about']]
+    ]
+
+menu1 = [
+    ['answer file', ['!choose']],
+    ['!options'],
+    ['help', ['about']]
+    ]
+
+MENU = sg.Menu(menu)
+
+layout = [
+    [MENU, sg.VPush()],
+    [sg.Button('Run'), sg.Button('Cancel')],
+    [sg.Text('', key = 'INFO')]
+    ]
+
+window = sg.Window(
+    NAME,
+    layout, size=(300, 100),
+    # resizable=True,
+    finalize=True,
+    element_justification='c',
+    icon = r'images\icon.ico')
+
+window['Cancel'].update(disabled = True)
+page = bot = None
+
+while True:
+    event, values = window.read()
+    if event == sg.WIN_CLOSED:
+        break
+    elif event == 'Run':
+        # если нет куки авторизовать и сохранить
+        # print(settings)
+        if not page and not bot:
+            page = WbPage(URL)
+            bot = WbBot(page, settings['answers'])
+            bot.authorize(settings['cookies'])
+        ev = threading.Event()
+        th = threading.Thread(
+            target=bot.process,
+            args = (window, ev, '-THREAD-'),
+            daemon = True)
+        th.start()
+        window['Run'].update(disabled=True)
+        MENU.update(menu1)  
+        window['Cancel'].update(disabled = False)
+    elif event == '-THREAD-':
+        ...
+    elif event == 'Cancel':
+        ev.set()
+        window['Run'].update(disabled=False)
+        MENU.update(menu)
+        window['Cancel'].update(disabled = True)
+        print('cancel')
+        # page.close()
+    elif event == 'choose':
+        print('choose')
+        file = sg.popup_get_file('',
+            no_window=True,
+            file_types=(("Text Files", "*.json"),))
+        if file:
+            settings['answers'] = file
+            with open (SETTINGS, 'w', encoding='utf-8') as f:
+                json.dump(settings, f)
+        window['INFO'].update('')
+        print(file)
+    elif event == 'about':
+        print('popup')
+        sg.Popup(f'\n{NAME}\nversion 0.0\ncreated by G0-G4', )
+
+window.close()
