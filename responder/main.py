@@ -104,8 +104,4 @@ while True:
     elif event == '-BROWSER-':
         update_setting('browser', values['-BROWSER-'])
 
-    elif event == 'about':
-        print('popup')
-        sg.Popup(f'\n{NAME}\nversion 0.0\ncreated by G0-G4', )
-
 window.close()
