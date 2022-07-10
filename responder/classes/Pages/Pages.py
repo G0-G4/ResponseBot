@@ -7,10 +7,12 @@ from .Constants import *
 
 class Page:
     
-    def __init__(self, url):
+    def __init__(self, url, driver_path, driver):
         self.url = url
-        # self.driver = webdriver.Chrome(executable_path="D:\\gog\\projects\\wbresponder\\chromeDriver\\chromedriver.exe")
-        self.driver = webdriver.Firefox(executable_path=FIREFOX_DRIVER_PATH)
+        if driver == 'Firefox':
+            self.driver = webdriver.Firefox(executable_path=driver_path)
+        elif driver == 'Chrome':
+            self.driver = webdriver.Chrome(executable_path=driver_path)
         self.wait = WebDriverWait(self.driver, 20)
 
     def close(self):
@@ -48,8 +50,8 @@ class Page:
 
 class WbPage(Page):
 
-    def __init__(self, url):
-        super().__init__(url)
+    def __init__(self, url, driver_path, driver):
+        super().__init__(url, driver_path, driver)
 
     def check_page(self):
         return bool(self.driver.find_elements(By.XPATH, TITLE_X))

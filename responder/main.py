@@ -15,6 +15,15 @@ NAME = 'wbResponder'
 with open (SETTINGS, 'r', encoding='utf-8') as f:
     settings = json.load(f)
 
+def update_setting(key, value):
+    global settings
+    settings[key] = value
+    with open (SETTINGS, 'w', encoding='utf-8') as f:
+        json.dump(settings, f)
+
+# def load_settings(key, value):
+    
+
 menu = [
     ['answer file', ['choose']],
     ['!options'],
@@ -31,13 +40,28 @@ MENU = sg.Menu(menu)
 
 layout = [
     [MENU, sg.VPush()],
+
+    [sg.Text('Browser:'), sg.Combo(['Firefox', 'Chrome'],
+        key='-BROWSER-',
+        default_value=settings['browser'],
+        enable_events=True)],
+
+    [sg.Input(settings['driver'],
+        key='-DRIVER_INPUT-',
+        disabled=True, enable_events=True),
+        sg.FileBrowse(key='-DRIVER_BROWSE-',
+            target='-DRIVER_INPUT-',
+            file_types=(("Binary Files", "*.exe"),))],
+
     [sg.Button('Run'), sg.Button('Cancel')],
+
     [sg.Text('', key = 'INFO')]
     ]
 
 window = sg.Window(
     NAME,
-    layout, size=(300, 100),
+    layout,
+    # size=(300, 100),
     # resizable=True,
     finalize=True,
     element_justification='c',
@@ -54,7 +78,7 @@ while True:
         # если нет куки авторизовать и сохранить
         # print(settings)
         if not page and not bot:
-            page = WbPage(URL)
+            page = WbPage(URL, settings['driver'], settings['browser'])
             bot = WbBot(page, settings['answers'])
             bot.authorize(settings['cookies'])
         ev = threading.Event()
@@ -81,11 +105,15 @@ while True:
             no_window=True,
             file_types=(("Text Files", "*.json"),))
         if file:
-            settings['answers'] = file
-            with open (SETTINGS, 'w', encoding='utf-8') as f:
-                json.dump(settings, f)
+            update_setting('answers', file)
         window['INFO'].update('')
         print(file)
+
+    elif event == '-DRIVER_INPUT-':
+        update_setting('driver', values['-DRIVER_INPUT-'])
+        # print(values)
+    elif event == '-BROWSER-':
+        update_setting('browser', values['-BROWSER-'])
     elif event == 'about':
         print('popup')
         sg.Popup(f'\n{NAME}\nversion 0.0\ncreated by G0-G4', )
