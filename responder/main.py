@@ -21,25 +21,7 @@ def update_setting(key, value):
     with open (SETTINGS, 'w', encoding='utf-8') as f:
         json.dump(settings, f)
 
-# def load_settings(key, value):
-    
-
-menu = [
-    ['answer file', ['choose']],
-    ['!options'],
-    ['help', ['about']]
-    ]
-
-menu1 = [
-    ['answer file', ['!choose']],
-    ['!options'],
-    ['help', ['about']]
-    ]
-
-MENU = sg.Menu(menu)
-
 layout = [
-    [MENU, sg.VPush()],
 
     [sg.Text('Browser:'), sg.Combo(['Firefox', 'Chrome'],
         key='-BROWSER-',
@@ -52,6 +34,13 @@ layout = [
         sg.FileBrowse(key='-DRIVER_BROWSE-',
             target='-DRIVER_INPUT-',
             file_types=(("Binary Files", "*.exe"),))],
+
+    [sg.Input(settings['answers'],
+        key='-ANSWERS_INPUT-',
+        disabled=True, enable_events=True),
+        sg.FileBrowse(key='-ANSWERS_BROWSE-',
+            target='-ANSWERS_INPUT-',
+            file_types=(("Text Files", "*.json"),))],
 
     [sg.Button('Run'), sg.Button('Cancel')],
 
@@ -88,14 +77,12 @@ while True:
             daemon = True)
         th.start()
         window['Run'].update(disabled=True)
-        MENU.update(menu1)  
         window['Cancel'].update(disabled = False)
     elif event == '-THREAD-':
         ...
     elif event == 'Cancel':
         ev.set()
         window['Run'].update(disabled=False)
-        MENU.update(menu)
         window['Cancel'].update(disabled = True)
         print('cancel')
         # page.close()
@@ -111,9 +98,13 @@ while True:
 
     elif event == '-DRIVER_INPUT-':
         update_setting('driver', values['-DRIVER_INPUT-'])
-        # print(values)
+    
+    elif event == '-ANSWERS_INPUT-':
+        update_setting('answers', values['-ANSWERS_INPUT-'])
+
     elif event == '-BROWSER-':
         update_setting('browser', values['-BROWSER-'])
+
     elif event == 'about':
         print('popup')
         sg.Popup(f'\n{NAME}\nversion 0.0\ncreated by G0-G4', )
