@@ -4,7 +4,7 @@ from selenium.webdriver.support import expected_conditions as EC
 import time
 import json
 import random
-
+import sys
 
 class Bot:
 
@@ -32,14 +32,19 @@ class Bot:
     def implicitly_wait(self, seconds):
         self.page.implicitly_wait(seconds)
 
+    def stop_on_event(self, event):
+        if event.is_set():
+            sys.exit()
+
 
 class WbBot(Bot):
     
     def __init__(self, page: WbPage, answer_file):
         super().__init__(page, answer_file)
-
+    
     def process_page(self, event):
         time.sleep(5)
+        self.stop_on_event(event)
         stars = self.page.get_stars()
         fields = self.page.get_input_fields()
         open_buttons = self.page.get_open_buttons()
@@ -49,14 +54,17 @@ class WbBot(Bot):
         for star, field, button, comment in zip(
             stars, fields, open_buttons, comments):
             self.page.wait.until(EC.element_to_be_clickable(button)).click()
+            self.stop_on_event(event)
             self.page.wait.until(EC.element_to_be_clickable(field)).clear()
+            if event.is_set():
+                print('STOPPED')
+                sys.exit()
             answer = self.generate_answer(star)
             # time.sleep(0.1)
             self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
             # with open('res.txt', 'a', encoding="utf-8") as f:
             #     f.write(comment + '\n' + answer + '\n')
-            if event.is_set():
-                return
+            self.stop_on_event(event)
 
     def process(self, window, event, key):
         self.process_page(event)
@@ -64,7 +72,3 @@ class WbBot(Bot):
             self.page.wait.until(EC.element_to_be_clickable(button_next)).click()
             self.process_page(event)
             window.write_event_value(key, '')
-            if event.is_set():
-                break
-        # print('END!!!')
-            

@@ -43,7 +43,7 @@ layout = [
             target='-ANSWERS_INPUT-',
             file_types=(("Text Files", "*.json"),))],
 
-    [sg.Button('Run'), sg.Button('Cancel')],
+    [sg.Button('Run'), sg.Button('Stop')],
 
     [sg.Text('', key = 'INFO')]
     ]
@@ -57,7 +57,7 @@ window = sg.Window(
     element_justification='c',
     icon = r'images\icon.ico')
 
-window['Cancel'].update(disabled = True)
+window['Stop'].update(disabled = True)
 page = bot = None
 
 while True:
@@ -81,24 +81,19 @@ while True:
             daemon = True)
         th.start()
         window['Run'].update(disabled=True)
-        window['Cancel'].update(disabled = False)
+        window['Stop'].update(disabled = False)
     elif event == '-THREAD-':
         ...
-    elif event == 'Cancel':
+    elif event == 'Stop':
+        print(th.is_alive())
         ev.set()
         window['Run'].update(disabled=False)
-        window['Cancel'].update(disabled = True)
-        print('cancel')
+        window['Stop'].update(disabled = True)
+        th.join()
         # page.close()
-    elif event == 'choose':
-        print('choose')
-        file = sg.popup_get_file('',
-            no_window=True,
-            file_types=(("Text Files", "*.json"),))
-        if file:
-            update_setting('answers', file)
-        window['INFO'].update('')
-        print(file)
+        # bot = page = None
+        print('Stop')
+        # page.close()
 
     elif event == '-DRIVER_INPUT-':
         update_setting('driver', values['-DRIVER_INPUT-'])
