@@ -23,6 +23,12 @@ class Page:
         for cookie in cookies:
             self.driver.add_cookie(cookie)
     
+    def log_in(self, cookies_path):
+        self.driver.get(self.url)
+    
+    def save_cookies(self, cookies_path):
+        pickle.dump(self.driver.get_cookies() , open(cookies_path,"wb"))
+
     def authorize(self, cookies_path):
         self.driver.get(self.url)
         self.add_cookies(cookies_path)

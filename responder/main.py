@@ -4,6 +4,7 @@ from classes.Pages.Constants import URL
 import PySimpleGUI as sg
 import threading
 import json
+from os.path import exists
 
 
 
@@ -69,6 +70,9 @@ while True:
         if not page and not bot:
             page = WbPage(URL, settings['driver'], settings['browser'])
             bot = WbBot(page, settings['answers'])
+            if not exists(settings['cookies']):
+                page.log_in(settings['cookies'])
+                sg.popup('click after logging in')
             bot.authorize(settings['cookies'])
         ev = threading.Event()
         th = threading.Thread(
