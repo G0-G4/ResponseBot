@@ -24,9 +24,25 @@ class Bot:
         ...
 
     def generate_answer(self, star):
-        greeting = random.choice(self.answers['greetings'])
-        middle = random.choice(self.answers[str(star)])
-        answer = greeting + ' ' + middle
+        answer = random.choice(self.answers['greetings'])
+        if star >= 4:
+            if random.randint(0, 10) > 7:
+                answer += ' ' + random.choice(self.answers[str(star)])
+            else:
+                answer += ' ' + random.choice(self.answers['gratitude'])
+            if random.randint(0, 1):
+                answer += ' ' + random.choice(self.answers['main'])
+        
+        elif star == 3:
+            answer += ' ' + random.choice(self.answers['3'])
+
+        elif star < 3:
+            if random.randint(0, 10) > 7:
+                answer += ' ' + random.choice(self.answers[str(star)])
+            else:
+                answer += ' ' + random.choice(self.answers['apologies'])
+        
+        answer += ' ' + random.choice(self.answers['goodbye'])
         return answer
 
     def implicitly_wait(self, seconds):
@@ -62,8 +78,8 @@ class WbBot(Bot):
             answer = self.generate_answer(star)
             # time.sleep(0.1)
             self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
-            # with open('res.txt', 'a', encoding="utf-8") as f:
-            #     f.write(comment + '\n' + answer + '\n')
+            with open('res.txt', 'a', encoding="utf-8") as f:
+                f.write(f'{star}\n' + comment + '\n' + answer + '\n\n')
             self.stop_on_event(event)
 
     def process(self, window, event, key):
@@ -72,3 +88,5 @@ class WbBot(Bot):
             self.page.wait.until(EC.element_to_be_clickable(button_next)).click()
             self.process_page(event)
             window.write_event_value(key, '')
+        print("STOP")
+        # sys.exit() kill process

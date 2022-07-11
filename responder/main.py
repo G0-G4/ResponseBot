@@ -65,8 +65,6 @@ while True:
     if event == sg.WIN_CLOSED:
         break
     elif event == 'Run':
-        # если нет куки авторизовать и сохранить
-        # print(settings)
         if not page and not bot:
             page = WbPage(URL, settings['driver'], settings['browser'])
             bot = WbBot(page, settings['answers'])
@@ -93,7 +91,6 @@ while True:
         # page.close()
         # bot = page = None
         print('Stop')
-        # page.close()
 
     elif event == '-DRIVER_INPUT-':
         update_setting('driver', values['-DRIVER_INPUT-'])
