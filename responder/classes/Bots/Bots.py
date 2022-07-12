@@ -24,20 +24,21 @@ class Bot:
         ...
 
     def generate_answer(self, star):
+        prob = 0.3
         answer = random.choice(self.answers['greetings'])
         if star >= 4:
-            if random.randint(0, 10) > 7:
+            if random.random() < prob:
                 answer += ' ' + random.choice(self.answers[str(star)])
             else:
                 answer += ' ' + random.choice(self.answers['gratitude'])
-            if random.randint(0, 1):
+            if random.random() < 0.5:
                 answer += ' ' + random.choice(self.answers['main'])
         
         elif star == 3:
             answer += ' ' + random.choice(self.answers['3'])
 
         elif star < 3:
-            if random.randint(0, 10) > 7:
+            if random.random() < prob:
                 answer += ' ' + random.choice(self.answers[str(star)])
             else:
                 answer += ' ' + random.choice(self.answers['apologies'])
