@@ -69,8 +69,9 @@ while True:
             page = WbPage(URL, settings['driver'], settings['browser'])
             bot = WbBot(page, settings['answers'])
             if not exists(settings['cookies']):
-                page.log_in(settings['cookies'])
+                page.log_in()
                 sg.popup('click after logging in')
+                page.save_cookies(settings['cookies'])
             bot.authorize(settings['cookies'])
         ev = threading.Event()
         th = threading.Thread(

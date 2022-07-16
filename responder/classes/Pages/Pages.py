@@ -23,7 +23,7 @@ class Page:
         for cookie in cookies:
             self.driver.add_cookie(cookie)
     
-    def log_in(self, cookies_path):
+    def log_in(self):
         self.driver.get(self.url)
     
     def save_cookies(self, cookies_path):
