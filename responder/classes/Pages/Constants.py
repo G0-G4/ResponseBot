@@ -7,3 +7,5 @@ SUBMIT_BUTTON_X = "//button[@class = 'Button-link__9ARprGpv8W Button-link--butto
 NEXT_BUTTON_X = "//*[local-name() = 'svg'][@class = 'arrowIcon__3M6rmPQn1u backwards']/.."
 TITLE_X = "//span[text() = 'Отзывы и вопросы']"
 COMMENT_X = "//span[@class = 'text__1R_iDETVqK size-h3__3_uW4kdzSO color-Black__VhYskwjFAZ cardUserText__1Jfa_7SDhZ']"
+ARTICLE_X = "//div[@class = 'cardASupplierArticle cardArticle__1F_lEP8x3-']/span"
+NOT_ANSWERED_X = "//span[@class = 'tabCount__2VcgjIsZUr']/span"

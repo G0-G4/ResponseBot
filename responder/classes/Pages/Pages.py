@@ -52,6 +52,15 @@ class Page:
 
     def get_comments(self):
         ...
+    
+    def get_articles(self):
+        ...
+
+    def get_not_answered_number(self):
+        ...
+
+    def refresh(self):
+        self.driver.refresh()
 
 
 class WbPage(Page):
@@ -93,3 +102,10 @@ class WbPage(Page):
         comments = self.driver.find_elements(By.XPATH, COMMENT_X)
         comments = list(map(lambda x: x.text, comments))
         return comments
+
+    def get_articles(self):
+        articles = self.driver.find_elements(By.XPATH, ARTICLE_X)
+        return list(map(lambda x: x.text, articles))
+
+    def get_not_answered_number(self):
+        return int(self.driver.find_element(By.XPATH, NOT_ANSWERED_X).text)
