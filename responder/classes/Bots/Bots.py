@@ -67,9 +67,8 @@ class WbBot(Bot):
     def __init__(self, page: WbPage, answer_file):
         super().__init__(page, answer_file)
     
-    def process_page(self, event):
+    def process_page(self):
         time.sleep(self.longsleep)
-        self.stop_on_event(event)
         stars = self.page.get_stars()
         fields = self.page.get_input_fields()
         open_buttons = self.page.get_open_buttons()
@@ -81,26 +80,20 @@ class WbBot(Bot):
         for star, field, button, comment, submit, article in zip(
             stars, fields, open_buttons, comments, submit_buttons, articles):
             self.page.wait.until(EC.element_to_be_clickable(button)).click()
-            self.stop_on_event(event)
             self.page.wait.until(EC.element_to_be_clickable(field)).clear()
-            if event.is_set():
-                print('STOPPED')
-                sys.exit()
             answer = self.generate_answer(star)
             self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
             time.sleep(0.5)
             self.page.wait.until(EC.element_to_be_clickable(submit)).click()
             if star <= 3:
                 self.save_comment(star, article, comment, answer)
-            self.stop_on_event(event)
 
-    def process(self, window, event, key):
+    def process(self):
         
         time.sleep(self.longsleep)
         not_answered_num = self.page.get_not_answered_number()
         while not_answered_num != 0:
-            self.process_page(event)
-            window.write_event_value(key, '')
+            self.process_page()
             self.page.refresh()
             time.sleep(self.longsleep)
             not_answered_num = self.page.get_not_answered_number()

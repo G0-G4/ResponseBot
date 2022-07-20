@@ -1,14 +1,11 @@
 from classes.Bots.Bots import WbBot
 from classes.Pages.Pages import WbPage
 from classes.Pages.Constants import URL
-import PySimpleGUI as sg
-import threading
 import json
+import schedule
 from os.path import exists
 
 
-
-sg.theme('TealMono')
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -22,84 +19,26 @@ def update_setting(key, value):
     with open (SETTINGS, 'w', encoding='utf-8') as f:
         json.dump(settings, f)
 
-layout = [
 
-    [sg.Text('Browser:'), sg.Combo(['Firefox', 'Chrome'],
-        key='-BROWSER-',
-        default_value=settings['browser'],
-        enable_events=True)],
+def process(page, bot):
+    print('process start')
+    page.refresh()
+    try:
+        bot.process()
+    except Exception as e:
+        print('[ERRROR]')
+        print(f'{e=}, {type(e)=}')
 
-    [sg.Input(settings['driver'],
-        key='-DRIVER_INPUT-',
-        disabled=True, enable_events=True),
-        sg.FileBrowse(key='-DRIVER_BROWSE-',
-            target='-DRIVER_INPUT-',
-            file_types=(("Binary Files", "*.exe"),))],
+        
+page = WbPage(URL, settings['driver'], settings['browser'])
+bot = WbBot(page, settings['answers'])
+if not exists(settings['cookies']):
+    page.log_in()
+    input('input anything after logging in')
+    page.save_cookies(settings['cookies'])
+bot.authorize(settings['cookies'])
 
-    [sg.Input(settings['answers'],
-        key='-ANSWERS_INPUT-',
-        disabled=True, enable_events=True),
-        sg.FileBrowse(key='-ANSWERS_BROWSE-',
-            target='-ANSWERS_INPUT-',
-            file_types=(("Text Files", "*.json"),))],
-
-    [sg.Button('Run'), sg.Button('Stop')],
-
-    [sg.Text('', key = 'INFO')]
-    ]
-
-window = sg.Window(
-    NAME,
-    layout,
-    # size=(300, 100),
-    # resizable=True,
-    finalize=True,
-    element_justification='c',
-    icon = r'images\icon.ico')
-
-window['Stop'].update(disabled = True)
-page = bot = None
+schedule.every(10).minutes.do(process, page, bot)
 
 while True:
-    event, values = window.read()
-    if event == sg.WIN_CLOSED:
-        break
-    elif event == 'Run':
-        if not page and not bot:
-            page = WbPage(URL, settings['driver'], settings['browser'])
-            bot = WbBot(page, settings['answers'])
-            if not exists(settings['cookies']):
-                page.log_in()
-                sg.popup('click after logging in')
-                page.save_cookies(settings['cookies'])
-            bot.authorize(settings['cookies'])
-        ev = threading.Event()
-        th = threading.Thread(
-            target=bot.process,
-            args = (window, ev, '-THREAD-'),
-            daemon = True)
-        th.start()
-        window['Run'].update(disabled=True)
-        window['Stop'].update(disabled = False)
-    elif event == '-THREAD-':
-        ...
-    elif event == 'Stop':
-        print(th.is_alive())
-        ev.set()
-        window['Run'].update(disabled=False)
-        window['Stop'].update(disabled = True)
-        th.join()
-        # page.close()
-        # bot = page = None
-        print('Stop')
-
-    elif event == '-DRIVER_INPUT-':
-        update_setting('driver', values['-DRIVER_INPUT-'])
-    
-    elif event == '-ANSWERS_INPUT-':
-        update_setting('answers', values['-ANSWERS_INPUT-'])
-
-    elif event == '-BROWSER-':
-        update_setting('browser', values['-BROWSER-'])
-
-window.close()
+    schedule.run_pending()
