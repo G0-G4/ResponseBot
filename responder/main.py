@@ -38,7 +38,7 @@ if not exists(settings['cookies']):
     page.save_cookies(settings['cookies'])
 bot.authorize(settings['cookies'])
 
-schedule.every(10).minutes.do(process, page, bot)
+schedule.every(1).hours.do(process, page, bot)
 
 while True:
     schedule.run_pending()
