@@ -59,7 +59,7 @@ class Bot:
 
     def save_comment(self, star, article, comment, answer):
         with open(self.comment_file, 'a', encoding="utf-8") as f:
-            f.write(f'{star} {article}\n' + comment + '\n' + answer + '\n\n')
+            f.write(f'{star}\t{article}\n' + comment + '\n' + answer + '\n\n')
 
 
 class WbBot(Bot):
