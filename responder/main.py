@@ -40,6 +40,14 @@ parser.add_argument(
     action=CheckShop,
     help='enter e-shop name wb: wildberries, oz: ozon')
 
+parser.add_argument(
+    '-s',
+    '--sleep',
+    default=5,
+    metavar='sleep',
+    type=int,
+    help='pause before starting processing')
+
 try:
     args = parser.parse_args()
 except LookupError as e:
@@ -50,6 +58,7 @@ print(args)
 HOURS = args.H
 MINUTES = args.m
 SHOP = args.shop
+SLEEP = args.sleep
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -77,7 +86,7 @@ def process(page, bot):
 
       
 page = WbPage(URL, settings['driver'], settings['browser'])
-bot = WbBot(page, settings['answers'])
+bot = WbBot(page, settings['answers'], SLEEP)
 if not exists(settings['cookies']):
     page.log_in()
     input('input anything after logging in')

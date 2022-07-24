@@ -8,11 +8,11 @@ import sys
 
 class Bot:
 
-    def __init__(self, page: Page, answer_file):
+    def __init__(self, page: Page, answer_file, longsleep = 5):
         self.time_format = "%d-%m-%Y_%H-%M"
         self.comment_file = time.strftime(self.time_format) + '.txt'
         self.page = page
-        self.longsleep = 5
+        self.longsleep = longsleep
         print(self.comment_file)
         with open (answer_file, 'r', encoding='utf-8') as f:
             self.answers = json.load(f)
