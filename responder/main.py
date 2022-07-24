@@ -3,9 +3,53 @@ from classes.Pages.Pages import WbPage
 from classes.Pages.Constants import URL
 import json
 import schedule
+import argparse
+import time
 from os.path import exists
 
 
+class CheckShop(argparse.Action):
+    def __init__(self, option_strings, dest, nargs=None, **kwargs):
+        self.shops = ['wb', 'oz']
+        super().__init__(option_strings, dest, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if values not in self.shops:
+            raise LookupError('shop not found. Should be from list: ' + ' '.join(self.shops))
+        setattr(namespace, self.dest, values)
+
+
+parser = argparse.ArgumentParser(description='Bot for automatic answering comments on e-shops')
+pause_duration = parser.add_mutually_exclusive_group(required=True)
+pause_duration.add_argument(
+    '-m',
+    metavar='minutes',
+    type = int,
+    help = 'pause duration between answering in minutes.')
+
+pause_duration.add_argument(
+    '-H',
+    metavar='hours',
+    type = int,
+    help = 'pause duration between answering in hours.')
+
+parser.add_argument(
+    'shop',
+    metavar='shop',
+    type=str,
+    action=CheckShop,
+    help='enter e-shop name wb: wildberries, oz: ozon')
+
+try:
+    args = parser.parse_args()
+except LookupError as e:
+    print(e)
+    exit()
+
+print(args)
+HOURS = args.H
+MINUTES = args.m
+SHOP = args.shop
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -22,14 +66,16 @@ def update_setting(key, value):
 
 def process(page, bot):
     print('process start')
-    page.refresh()
+    print(time.strftime('%H-%M'))
     try:
+        page.refresh()
         bot.process()
     except Exception as e:
         print('[ERRROR]')
         print(f'{e=}, {type(e)=}')
+    print(time.strftime('%H-%M'))
 
-        
+      
 page = WbPage(URL, settings['driver'], settings['browser'])
 bot = WbBot(page, settings['answers'])
 if not exists(settings['cookies']):
@@ -38,7 +84,11 @@ if not exists(settings['cookies']):
     page.save_cookies(settings['cookies'])
 bot.authorize(settings['cookies'])
 
-schedule.every(1).hours.do(process, page, bot)
+if MINUTES:
+    schedule.every(MINUTES).minutes.do(process, page, bot)
+elif HOURS:
+    schedule.every(HOURS).hours.do(process, page, bot)
 
+process(page, bot)
 while True:
     schedule.run_pending()
