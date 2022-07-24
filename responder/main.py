@@ -25,13 +25,13 @@ pause_duration.add_argument(
     '-m',
     metavar='minutes',
     type = int,
-    help = 'pause duration between answering in minutes.')
+    help = 'pause duration between answering all comments in minutes.')
 
 pause_duration.add_argument(
     '-H',
     metavar='hours',
     type = int,
-    help = 'pause duration between answering in hours.')
+    help = 'pause duration between answering all comments in hours.')
 
 parser.add_argument(
     'shop',
@@ -46,7 +46,7 @@ parser.add_argument(
     default=5,
     metavar='sleep',
     type=int,
-    help='pause before starting processing')
+    help='pause before processing one page. This pause is needed for loading page.')
 
 try:
     args = parser.parse_args()
