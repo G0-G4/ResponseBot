@@ -19,7 +19,10 @@ class Bot:
 
     def authorize(self, cookies_path):
         self.page.authorize(cookies_path)
-        self.implicitly_wait(30)
+        self.page.wait_load()
+        # self.page.wait.until(EC.title_is('Ozon: Торговая площадка'))
+        # self.implicitly_wait(5)
+        # time.sleep(10)
     
     def process_page():
         ...
@@ -103,4 +106,8 @@ class WbBot(Bot):
 
 class OzBot(Bot):
 
-    ...
+    def process(self):
+        time.sleep(self.longsleep)
+        input(">>>")
+        print(self.page.get_stars())
+        print(self.page.get_comments())

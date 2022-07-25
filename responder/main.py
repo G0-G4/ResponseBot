@@ -95,12 +95,12 @@ if not exists(settings['cookies'][SHOP]):
     input('input anything after logging in')
     page.save_cookies(settings['cookies'][SHOP])
 else:
-    bot.authorize(settings['cookies'][SHOP])
+    bot.authorize(settings['cookies'][SHOP]) 
 
 if MINUTES:
     schedule.every(MINUTES).minutes.do(process, page, bot)
 elif HOURS:
-    schedule.every(HOURS).hours.do(process, page, bot)
+    schedule.every(HOURS).hours.do(process, page, bot) 
 
 process(page, bot)
 while True:

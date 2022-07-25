@@ -11,6 +11,7 @@ schedule = "*"
 fake-useragent = "*"
 
 [dev-packages]
+ipykernel = "*"
 
 [requires]
 python_version = "3.10"

@@ -2,27 +2,48 @@ from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 from fake_useragent import UserAgent
+from selenium.webdriver import DesiredCapabilities
+from selenium.webdriver.support import expected_conditions as EC
 import pickle
+import time
 
 from .Constants import WbConstants as wb, OzConstants as oz
 
 class Page:
     
-    def __init__(self, url, driver_path, driver):
+    def __init__(self, url, driver_path, browser):
         self.url = url
         agent = UserAgent()
-        options = webdriver.FirefoxOptions()
-        # profile = webdriver.FirefoxProfile('settings\\profile')
-        options.set_preference("dom.webdriver.enabled", False)
+        # options.add_argument("debuggerAddress", "localhost:8080")
+        # options.add_experimental_option("debuggerAddress", "localhost:8080")
         # options.set_preference("general.useragent.override", agent.random)
+        if browser == 'Firefox':
+            options = webdriver.FirefoxOptions()
+            profile = webdriver.FirefoxProfile('settings\\profile')
+            options.set_preference("dom.webdriver.enabled", False)
+            options.set_preference("useAutomationExtension", False)
+            options.set_preference("general.useragent.override","Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0")
 
-        if driver == 'Firefox':
+            profile.set_preference("dom.webdriver.enabled", False)
+            profile.set_preference('useAutomationExtension', False)
+            profile.set_preference("general.useragent.override","Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0")
+            profile.update_preferences()
+            desired = DesiredCapabilities.FIREFOX
             self.driver = webdriver.Firefox(
-                # firefox_profile=profile,
+                firefox_profile=profile,
                 executable_path=driver_path,
-                options=options)
-        elif driver == 'Chrome':
+                options=options,
+                desired_capabilities = desired)
+        
+        elif browser == 'Chrome':
+            options = webdriver.ChromeOptions()
+            options.add_argument("--disable-blink-features=AutomationControlled")
             self.driver = webdriver.Chrome(executable_path=driver_path)
+
+        elif browser == 'Edge':
+            options = webdriver.EdgeOptions()
+            self.driver = webdriver.Edge(executable_path=driver_path)
+        
         self.wait = WebDriverWait(self.driver, 20)
 
     def close(self):
@@ -72,6 +93,9 @@ class Page:
     def get_not_answered_number(self):
         raise NotImplementedError()
 
+    def wait_load(self):
+        raise NotImplementedError()
+
     def refresh(self):
         self.driver.refresh()
 
@@ -80,6 +104,9 @@ class WbPage(Page):
 
     def __init__(self, url, driver_path, driver):
         super().__init__(url, driver_path, driver)
+
+    def wait_load(self):
+        self.wait.until(EC.title_is(wb.TITLE_TEXT))
 
     def check_page(self):
         return bool(self.driver.find_elements(By.XPATH, wb.TITLE_X))
@@ -126,5 +153,24 @@ class WbPage(Page):
 
 class OzPage(Page):
 
-    def get_stars():
-        ...
+    def wait_load(self):
+        self.wait.until(EC.title_is(oz.TITLE_TEXT))
+
+    def get_stars(self):
+        cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
+        stars = []
+        for card in cards:
+            s = card.find_elements(By.XPATH, oz.ACTIVE_STAR_X)
+            stars.append(len(s))
+        return stars
+
+
+    def get_comments(self):
+        textblocks = self.driver.find_elements(By.CLASS_NAME, oz.TEXTBLOCK_CLASS_NAME)
+        print(len(textblocks))
+        comments = []
+        for t in textblocks:
+            t = t.find_elements(By.XPATH, "./child::*")
+            print(t)
+            comments.append('\n'.join(map(lambda x: x.text, t)))
+        return comments

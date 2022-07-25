@@ -1,2 +1,6 @@
-URL = "https://seller.ozon.ru/app/reviews/questions"
+URL = "https://seller.ozon.ru/app/reviews"
+CARD_CLASS_NAME = "index___tr_2j4JP"
+ACTIVE_STAR_X = ".//*[@href = '#black-star--sprite']"
+TEXTBLOCK_CLASS_NAME = "index_textBlock_3VZrL"
+TITLE_TEXT = "Ozon: Торговая площадка"
 # URL = "https://intoli.com/blog/not-possible-to-block-chrome-headless/chrome-headless-test.html"
