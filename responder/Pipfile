@@ -8,6 +8,7 @@ selenium = "*"
 pysimplegui = "*"
 pyinstaller = "*"
 schedule = "*"
+fake-useragent = "*"
 
 [dev-packages]
 

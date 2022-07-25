@@ -64,8 +64,8 @@ class Bot:
 
 class WbBot(Bot):
     
-    def __init__(self, page: WbPage, answer_file):
-        super().__init__(page, answer_file)
+    def __init__(self, page: WbPage, answer_file, longsleep):
+        super().__init__(page, answer_file, longsleep)
     
     def process_page(self):
         time.sleep(self.longsleep)
@@ -99,3 +99,8 @@ class WbBot(Bot):
             not_answered_num = self.page.get_not_answered_number()
 
         print("STOP")
+
+
+class OzBot(Bot):
+
+    ...

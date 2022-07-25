@@ -1,6 +1,6 @@
-from classes.Bots.Bots import WbBot
-from classes.Pages.Pages import WbPage
-from classes.Pages.Constants import URL
+from classes.Bots.Bots import *
+from classes.Pages.Pages import *
+from classes.Pages.Constants import WbConstants as wb, OzConstants as oz
 import json
 import schedule
 import argparse
@@ -84,14 +84,17 @@ def process(page, bot):
         print(f'{e=}, {type(e)=}')
     print(time.strftime('%H-%M'))
 
-      
-page = WbPage(URL, settings['driver'], settings['browser'])
-bot = WbBot(page, settings['answers'], SLEEP)
-if not exists(settings['cookies']):
+PAGE = {"wb": WbPage, "oz": OzPage}[SHOP]
+BOT = {"wb": WbBot, "oz": OzBot}[SHOP]
+CONSTANTS = {"wb": wb, "oz": oz}[SHOP]
+
+page = PAGE(CONSTANTS.URL, settings['driver'], settings['browser'])
+bot = BOT(page, settings['answers'], SLEEP)
+if not exists(settings['cookies'][SHOP]):
     page.log_in()
     input('input anything after logging in')
-    page.save_cookies(settings['cookies'])
-bot.authorize(settings['cookies'])
+    page.save_cookies(settings['cookies'][SHOP])
+bot.authorize(settings['cookies'][SHOP])
 
 if MINUTES:
     schedule.every(MINUTES).minutes.do(process, page, bot)
