@@ -65,6 +65,7 @@ class Page:
 
     def authorize(self, cookies_path):
         self.driver.get(self.url)
+        time.sleep(3)
         self.add_cookies(cookies_path)
         # input(">>>")
         # pickle.dump(self.driver.get_cookies() , open("cookies.pkl","wb"))
