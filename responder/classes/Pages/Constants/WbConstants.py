@@ -1,4 +1,5 @@
 URL = "https://seller.wildberries.ru/feedback-question/feedbacks/not-answered-feedbacks"
+TITLE_TEXT = 'Неотвеченные отзывы'
 ARTICLE_CONTAINER_CLASS_NAME = "cardArticlesContainer__twEzpZb8wR"
 ACTIVE_STAR_X = ".//div[@class = 'starActive__3Io2s_fNwy one__2zmjnX6XEW']"
 TEXTAREA_TAG  = "textarea"

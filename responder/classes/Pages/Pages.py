@@ -65,7 +65,7 @@ class Page:
 
     def authorize(self, cookies_path):
         self.driver.get(self.url)
-        time.sleep(3)
+        # time.sleep(3)
         self.add_cookies(cookies_path)
         # input(">>>")
         # pickle.dump(self.driver.get_cookies() , open("cookies.pkl","wb"))
@@ -107,6 +107,7 @@ class WbPage(Page):
         super().__init__(url, driver_path, driver)
 
     def wait_load(self):
+        print(self.driver.title)
         self.wait.until(EC.title_is(wb.TITLE_TEXT))
 
     def check_page(self):
@@ -165,13 +166,35 @@ class OzPage(Page):
             stars.append(len(s))
         return stars
 
-
     def get_comments(self):
         textblocks = self.driver.find_elements(By.CLASS_NAME, oz.TEXTBLOCK_CLASS_NAME)
         print(len(textblocks))
         comments = []
         for t in textblocks:
             t = t.find_elements(By.XPATH, "./child::*")
-            print(t)
             comments.append('\n'.join(map(lambda x: x.text, t)))
         return comments
+
+    def get_not_answered_number(self):
+        n = self.driver.find_element(By.XPATH, oz.NOT_ANSWERED_X).text
+        if '+' in n:
+            return int(n[:-1])
+        return int(n)
+
+    def get_articles(self):
+        cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
+        articles = []
+        for c in cards:
+            articles.append(c.find_element(By.XPATH, oz.ARTICLE_X).text)
+        return articles
+
+    def get_open_buttons(self):
+        buttons = self.driver.find_elements(By.XPATH, oz.OPEN_BUTTON_X)
+        # print(buttons)
+        return buttons
+
+    def get_input_field(self):
+        return self.driver.find_element(By.TAG_NAME, oz.INPUT_TAG)
+
+    def get_submit_button(self):
+        return self.driver.find_element(By.XPATH, oz.SUBMIT_BUTTON_X)

@@ -1,6 +1,11 @@
 URL = "https://seller.ozon.ru/app/reviews"
+TITLE_TEXT = "Ozon: Торговая площадка"
 CARD_CLASS_NAME = "index___tr_2j4JP"
 ACTIVE_STAR_X = ".//*[@href = '#black-star--sprite']"
 TEXTBLOCK_CLASS_NAME = "index_textBlock_3VZrL"
-TITLE_TEXT = "Ozon: Торговая площадка"
+NOT_ANSWERED_X = "//*[@class = 'tab-module_label_2EIGb'][contains(text(), 'Новые')]//following-sibling::div"
+ARTICLE_X = ".//*[@class = 'index_default_1lble']/div"
+OPEN_BUTTON_X = "//*[@class = 'index___td_halign_left_woynx index___td_1fTgv index__with-details_1OZkV index_tdHovered_1ZOPR index__has-background_1ZgcC']"
+INPUT_TAG = 'textarea'
+SUBMIT_BUTTON_X = "//button[@class = 'custom-button_button_2hj_a custom-button__theme_primary_24aOI custom-button__size_small_3M9wG custom-button_textAlignCenter_2V_es index_responseButton_29CdK']"
 # URL = "https://intoli.com/blog/not-possible-to-block-chrome-headless/chrome-headless-test.html"
