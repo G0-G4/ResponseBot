@@ -106,8 +106,31 @@ class WbBot(Bot):
 
 class OzBot(Bot):
 
+
+    def process_page(self):
+        time.sleep(self.longsleep)
+        stars = self.page.get_stars()
+        # fields = self.page.get_input_fields()
+        open_buttons = self.page.get_open_buttons()
+        # submit_buttons = self.page.get_submit_buttons()
+        articles = self.page.get_articles()
+        comments = self.page.get_comments()
+        print(articles)
+        for star, button, comment, article in zip(
+            stars, open_buttons, comments, articles):
+            self.page.wait.until(EC.element_to_be_clickable(button)).click()
+            time.sleep(0.5)
+            field = self.page.get_input_field()
+            self.page.wait.until(EC.element_to_be_clickable(field)).clear()
+            answer = self.generate_answer(star)
+            self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+            time.sleep(0.5)
+            submit = self.page.get_submit_button()
+            self.page.wait.until(EC.element_to_be_clickable(submit)).click()
+            self.page.close_input()
+            if star <= 3:
+                self.save_comment(star, article, comment, answer)
+
     def process(self):
         time.sleep(self.longsleep)
-        input(">>>")
-        print(self.page.get_stars())
-        print(self.page.get_comments())
+        self.process_page()

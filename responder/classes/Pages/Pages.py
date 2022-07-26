@@ -198,3 +198,6 @@ class OzPage(Page):
 
     def get_submit_button(self):
         return self.driver.find_element(By.XPATH, oz.SUBMIT_BUTTON_X)
+
+    # def close_input(self):
+    #     but = self.driver.find_element(By, )
