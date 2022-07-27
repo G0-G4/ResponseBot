@@ -37,8 +37,9 @@ class Page:
         
         elif browser == 'Chrome':
             options = webdriver.ChromeOptions()
-            options.add_argument("--disable-blink-features=AutomationControlled")
-            self.driver = webdriver.Chrome(executable_path=driver_path)
+            options.add_experimental_option("debuggerAddress", "127.0.0.1:9222")
+            # options.add_argument("--disable-blink-features=AutomationControlled")
+            self.driver = webdriver.Chrome(executable_path=driver_path, chrome_options=options)
 
         elif browser == 'Edge':
             options = webdriver.EdgeOptions()
@@ -199,5 +200,6 @@ class OzPage(Page):
     def get_submit_button(self):
         return self.driver.find_element(By.XPATH, oz.SUBMIT_BUTTON_X)
 
-    # def close_input(self):
-    #     but = self.driver.find_element(By, )
+    def close_input(self):
+        close_button = self.driver.find_element(By.CLASS_NAME, oz.CLOSE_BUTTON_CLASS_NAME)
+        close_button.click()
