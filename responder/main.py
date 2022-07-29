@@ -74,15 +74,18 @@ def update_setting(key, value):
 
 
 def process(page, bot):
-    print('process start')
-    print(time.strftime('%H-%M'))
-    try:
-        page.refresh()
-        bot.process()
-    except Exception as e:
-        print('[ERRROR]')
-        print(f'{e=}, {type(e)=}')
-    print(time.strftime('%H-%M'))
+    proc = True
+    while proc:
+        print('process start')
+        print(time.strftime('%H-%M'))
+        try:
+            page.refresh()
+            proc = bot.process()
+        except Exception as e:
+            print('[ERRROR]')
+            print(f'{e=}, {type(e)=}')
+            # process(page, bot)
+        print(time.strftime('%H-%M'))
 
 PAGE = {"wb": WbPage, "oz": OzPage}[SHOP]
 BOT = {"wb": WbBot, "oz": OzBot}[SHOP]
