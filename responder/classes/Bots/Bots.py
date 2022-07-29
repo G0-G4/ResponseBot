@@ -5,17 +5,21 @@ import time
 import json
 import random
 import sys
+import csv
+from os.path import exists
 
 class Bot:
 
     def __init__(self, page: Page, answer_file, longsleep = 5):
-        self.time_format = "%d-%m-%Y_%H-%M"
-        self.comment_file = time.strftime(self.time_format) + '.txt'
+        self.time_format = "%W-%Y"
+        self.comment_file = time.strftime(self.time_format) + '.csv'
         self.page = page
         self.longsleep = longsleep
         print(self.comment_file)
         with open (answer_file, 'r', encoding='utf-8') as f:
             self.answers = json.load(f)
+        if not exists(self.comment_file):
+            self.write_headers()
 
     def authorize(self, cookies_path):
         self.page.authorize(cookies_path)
@@ -34,7 +38,7 @@ class Bot:
         while not_answered_num != 0:
             self.process_page()
             self.page.refresh()
-            # self.page.wait_load()
+            self.page.wait_load()
             time.sleep(self.longsleep)
             not_answered_num = self.page.get_not_answered_number()
 
@@ -72,8 +76,14 @@ class Bot:
             sys.exit()
 
     def save_comment(self, star, article, comment, answer):
-        with open(self.comment_file, 'a', encoding="utf-8") as f:
-            f.write(f'{star}\t{article}\n' + comment + '\n' + answer + '\n\n')
+        with open(self.comment_file, 'a', encoding = 'utf-8', newline = '') as f:
+            writer = csv.writer(f, dialect='excel')
+            writer.writerow([article, star, comment, answer])
+
+    def write_headers(self):
+        with open(self.comment_file, 'w', encoding = 'utf-8', newline = '') as f:
+            writer = csv.writer(f, dialect='excel')
+            writer.writerow(['article', 'star', 'comment', 'answer'])
 
 
 class WbBot(Bot):
