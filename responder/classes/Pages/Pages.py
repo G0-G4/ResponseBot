@@ -173,7 +173,7 @@ class OzPage(Page):
         comments = []
         for t in textblocks:
             t = t.find_elements(By.XPATH, "./child::*")
-            comments.append('\n'.join(map(lambda x: x.text, t)))
+            comments.append(' '.join(map(lambda x: x.text, t)))
         return comments
 
     def get_not_answered_number(self):
