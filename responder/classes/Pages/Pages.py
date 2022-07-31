@@ -202,4 +202,4 @@ class OzPage(Page):
 
     def close_input(self):
         close_button = self.driver.find_element(By.CLASS_NAME, oz.CLOSE_BUTTON_CLASS_NAME)
-        close_button.click()
+        self.wait.until(EC.element_to_be_clickable(close_button)).click()
