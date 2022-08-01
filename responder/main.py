@@ -1,6 +1,7 @@
 from classes.Bots.Bots import *
 from classes.Pages.Pages import *
 from classes.Pages.Constants import WbConstants as wb, OzConstants as oz
+from selenium.common.exceptions import NoSuchWindowException, WebDriverException
 import json
 import schedule
 import argparse
@@ -81,6 +82,8 @@ def process(page, bot):
         try:
             page.refresh()
             proc = bot.process()
+        except (NoSuchWindowException, WebDriverException) as e:
+            exit()
         except Exception as e:
             print('[ERRROR]')
             print(f'{e=}, {type(e)=}')
