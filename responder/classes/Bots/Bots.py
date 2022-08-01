@@ -126,7 +126,11 @@ class WbBot(Bot):
 
 
 class OzBot(Bot):
-
+    
+    def type(self, text, elt):
+        for letter in text:
+            elt.send_keys(letter)
+            time.sleep(0.05)
 
     def process_page(self):
         time.sleep(self.longsleep)
@@ -144,7 +148,8 @@ class OzBot(Bot):
             field = self.page.get_input_field()
             self.page.wait.until(EC.element_to_be_clickable(field)).clear()
             answer = self.generate_answer(star)
-            self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+            # self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+            self.type(answer, field)
             time.sleep(0.8)
             submit = self.page.get_submit_button()
             self.page.wait.until(EC.element_to_be_clickable(submit)).click()
