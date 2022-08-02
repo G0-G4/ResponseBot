@@ -48,8 +48,7 @@ shop_select.add_argument(
     dest="shop")
 
 parser.add_argument(
-    '-s',
-    '--sleep',
+    '--longsleep', '-s',
     default=5,
     metavar='',
     type=int,
@@ -65,7 +64,7 @@ print(args)
 HOURS = args.hours
 MINUTES = args.minutes
 SHOP = args.shop
-SLEEP = args.sleep
+LONGSLEEP = args.longsleep
 BROWSER = args.browser
 
 SETTINGS = r'settings\settings.json'
@@ -101,7 +100,7 @@ BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
 CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
 
 page = PAGE(CONSTANTS.URL, settings['drivers'][BROWSER], BROWSER)
-bot = BOT(page, settings['answers'], SLEEP)
+bot = BOT(page, settings['answers'], LONGSLEEP)
 if not exists(settings['cookies'][SHOP]):
     page.log_in()
     input('input anything after logging in')

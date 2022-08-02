@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="445pt" height="351pt" viewBox="0.00 0.00 445.31 351.00">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 347)">
+<title>%0</title>
+<polygon fill="#ffffff" stroke="transparent" points="-4,4 -4,-347 441.3134,-347 441.3134,4 -4,4"/>
+<!-- star &gt;= 4 -->
+<g id="node1" class="node">
+<title>star &gt;= 4</title>
+<ellipse fill="#000000" stroke="#000000" cx="154.4859" cy="-252.4" rx="1.8" ry="1.8"/>
+</g>
+<!-- star = 3 -->
+<g id="node2" class="node">
+<title>star = 3</title>
+<ellipse fill="#000000" stroke="#000000" cx="224.4859" cy="-252.4" rx="1.8" ry="1.8"/>
+</g>
+<!-- star &gt;= 4&#45;&gt;star = 3 -->
+<!-- 4|5 -->
+<g id="node5" class="node">
+<title>4|5</title>
+<polygon fill="none" stroke="#000000" points="103.4859,-197.8 49.4859,-197.8 49.4859,-161.8 103.4859,-161.8 103.4859,-197.8"/>
+<text text-anchor="middle" x="76.4859" y="-175.6" font-family="Times,serif" font-size="14.00" fill="#000000">4|5</text>
+</g>
+<!-- star &gt;= 4&#45;&gt;4|5 -->
+<g id="edge4" class="edge">
+<title>star &gt;= 4-&gt;4|5</title>
+<path fill="none" stroke="#000000" d="M152.9176,-250.963C149.3635,-247.7047 140.426,-239.5022 132.9859,-232.6 123.2973,-223.6119 112.7057,-213.7292 103.3381,-204.9688"/>
+<polygon fill="#000000" stroke="#000000" points="105.497,-202.1956 95.8039,-197.9183 100.7141,-207.3067 105.497,-202.1956"/>
+<text text-anchor="middle" x="142.2359" y="-220" font-family="Times,serif" font-size="14.00" fill="#000000">0.3</text>
+</g>
+<!-- gratitude -->
+<g id="node6" class="node">
+<title>gratitude</title>
+<polygon fill="none" stroke="#000000" points="187.2479,-197.8 121.7239,-197.8 121.7239,-161.8 187.2479,-161.8 187.2479,-197.8"/>
+<text text-anchor="middle" x="154.4859" y="-175.6" font-family="Times,serif" font-size="14.00" fill="#000000">gratitude</text>
+</g>
+<!-- star &gt;= 4&#45;&gt;gratitude -->
+<g id="edge5" class="edge">
+<title>star &gt;= 4-&gt;gratitude</title>
+<path fill="none" stroke="#000000" d="M154.4859,-250.3055C154.4859,-244.029 154.4859,-224.769 154.4859,-207.9626"/>
+<polygon fill="#000000" stroke="#000000" points="157.986,-207.9532 154.4859,-197.9532 150.986,-207.9533 157.986,-207.9532"/>
+<text text-anchor="middle" x="163.2359" y="-220" font-family="Times,serif" font-size="14.00" fill="#000000">0.7</text>
+</g>
+<!-- star = 3&#45;&gt;star = 3 -->
+<!-- star &lt; 3 -->
+<g id="node3" class="node">
+<title>star &lt; 3</title>
+<ellipse fill="#000000" stroke="#000000" cx="300.4859" cy="-252.4" rx="1.8" ry="1.8"/>
+</g>
+<!-- star = 3&#45;&gt;star &lt; 3 -->
+<!-- 3 -->
+<g id="node10" class="node">
+<title>3</title>
+<polygon fill="none" stroke="#000000" points="242.4859,-109 188.4859,-109 188.4859,-73 242.4859,-73 242.4859,-109"/>
+<text text-anchor="middle" x="215.4859" y="-86.8" font-family="Times,serif" font-size="14.00" fill="#000000">3</text>
+</g>
+<!-- star = 3&#45;&gt;3 -->
+<g id="edge10" class="edge">
+<title>star = 3-&gt;3</title>
+<path fill="none" stroke="#000000" d="M224.3848,-250.5874C223.6778,-237.9074 219.4314,-161.7553 217.0691,-119.3925"/>
+<polygon fill="#000000" stroke="#000000" points="220.5501,-118.9514 216.4986,-109.1618 213.5609,-119.3412 220.5501,-118.9514"/>
+</g>
+<!-- 2|1|0 -->
+<g id="node8" class="node">
+<title>2|1|0</title>
+<polygon fill="none" stroke="#000000" points="332.4859,-109 278.4859,-109 278.4859,-73 332.4859,-73 332.4859,-109"/>
+<text text-anchor="middle" x="305.4859" y="-86.8" font-family="Times,serif" font-size="14.00" fill="#000000">2|1|0</text>
+</g>
+<!-- star &lt; 3&#45;&gt;2|1|0 -->
+<g id="edge8" class="edge">
+<title>star &lt; 3-&gt;2|1|0</title>
+<path fill="none" stroke="#000000" d="M300.5421,-250.5874C300.9349,-237.9074 303.294,-161.7553 304.6063,-119.3925"/>
+<polygon fill="#000000" stroke="#000000" points="308.1119,-119.2654 304.9233,-109.1618 301.1152,-119.0486 308.1119,-119.2654"/>
+<text text-anchor="middle" x="311.2359" y="-175.6" font-family="Times,serif" font-size="14.00" fill="#000000">0.3</text>
+</g>
+<!-- apologies -->
+<g id="node9" class="node">
+<title>apologies</title>
+<polygon fill="none" stroke="#000000" points="437.1418,-109 367.83,-109 367.83,-73 437.1418,-73 437.1418,-109"/>
+<text text-anchor="middle" x="402.4859" y="-86.8" font-family="Times,serif" font-size="14.00" fill="#000000">apologies</text>
+</g>
+<!-- star &lt; 3&#45;&gt;apologies -->
+<g id="edge9" class="edge">
+<title>star &lt; 3-&gt;apologies</title>
+<path fill="none" stroke="#000000" d="M301.8355,-250.5692C304.3766,-247.1053 310.0173,-239.3357 314.4859,-232.6 340.6195,-193.2081 369.2256,-146.4444 386.5123,-117.7485"/>
+<polygon fill="#000000" stroke="#000000" points="389.5593,-119.4731 391.7097,-109.0988 383.5591,-115.8678 389.5593,-119.4731"/>
+<text text-anchor="middle" x="367.2359" y="-175.6" font-family="Times,serif" font-size="14.00" fill="#000000">0.7</text>
+</g>
+<!-- greeting -->
+<g id="node4" class="node">
+<title>greeting</title>
+<polygon fill="none" stroke="#000000" points="258.357,-343 196.6148,-343 196.6148,-307 258.357,-307 258.357,-343"/>
+<text text-anchor="middle" x="227.4859" y="-320.8" font-family="Times,serif" font-size="14.00" fill="#000000">greeting</text>
+</g>
+<!-- greeting&#45;&gt;star &gt;= 4 -->
+<g id="edge1" class="edge">
+<title>greeting-&gt;star &gt;= 4</title>
+<path fill="none" stroke="#000000" d="M196.5113,-310.0219C187.2457,-304.4152 177.6561,-297.3449 170.4863,-289 164.2736,-281.7692 160.1194,-271.7502 157.6044,-264.0226"/>
+<polygon fill="#000000" stroke="#000000" points="160.9468,-262.9782 154.8923,-254.2837 154.2034,-264.8561 160.9468,-262.9782"/>
+<text text-anchor="middle" x="195.4857" y="-276.4" font-family="Times,serif" font-size="14.00" fill="#000000">star &gt;= 4</text>
+</g>
+<!-- greeting&#45;&gt;star = 3 -->
+<g id="edge2" class="edge">
+<title>greeting-&gt;star = 3</title>
+<path fill="none" stroke="#000000" d="M226.7289,-306.68C226.1799,-293.3955 225.4534,-275.813 224.9781,-264.3103"/>
+<polygon fill="#000000" stroke="#000000" points="228.4712,-264.0688 224.5612,-254.2218 221.4771,-264.3578 228.4712,-264.0688"/>
+<text text-anchor="middle" x="246.5384" y="-276.4" font-family="Times,serif" font-size="14.00" fill="#000000">star = 3</text>
+</g>
+<!-- greeting&#45;&gt;star &lt; 3 -->
+<g id="edge3" class="edge">
+<title>greeting-&gt;star &lt; 3</title>
+<path fill="none" stroke="#000000" d="M251.5902,-306.834C258.2893,-301.3777 265.3926,-295.1895 271.4859,-289 279.6811,-280.6753 287.8385,-270.1264 293.4042,-262.4946"/>
+<polygon fill="#000000" stroke="#000000" points="296.3631,-264.3722 299.2789,-254.1865 290.6476,-260.3308 296.3631,-264.3722"/>
+<text text-anchor="middle" x="306.5384" y="-276.4" font-family="Times,serif" font-size="14.00" fill="#000000">star &lt; 3</text>
+</g>
+<!-- main + recommendation -->
+<g id="node7" class="node">
+<title>main + recommendation</title>
+<polygon fill="none" stroke="#000000" points="152.9577,-109 .0141,-109 .0141,-73 152.9577,-73 152.9577,-109"/>
+<text text-anchor="middle" x="76.4859" y="-86.8" font-family="Times,serif" font-size="14.00" fill="#000000">main + recommendation</text>
+</g>
+<!-- 4|5&#45;&gt;main + recommendation -->
+<g id="edge6" class="edge">
+<title>4|5-&gt;main + recommendation</title>
+<path fill="none" stroke="#000000" d="M76.4859,-161.4006C76.4859,-149.2949 76.4859,-133.2076 76.4859,-119.4674"/>
+<polygon fill="#000000" stroke="#000000" points="79.986,-119.072 76.4859,-109.072 72.986,-119.0721 79.986,-119.072"/>
+<text text-anchor="middle" x="85.2359" y="-131.2" font-family="Times,serif" font-size="14.00" fill="#000000">0.5</text>
+</g>
+<!-- gratitude&#45;&gt;main + recommendation -->
+<g id="edge7" class="edge">
+<title>gratitude-&gt;main + recommendation</title>
+<path fill="none" stroke="#000000" d="M138.3242,-161.4006C126.9539,-148.4559 111.5847,-130.9586 99.0131,-116.6464"/>
+<polygon fill="#000000" stroke="#000000" points="101.589,-114.2754 92.36,-109.072 96.3298,-118.895 101.589,-114.2754"/>
+<text text-anchor="middle" x="131.2359" y="-131.2" font-family="Times,serif" font-size="14.00" fill="#000000">0.5</text>
+</g>
+<!-- main + recommendation&#45;&gt;3 -->
+<!-- goodbye -->
+<g id="node11" class="node">
+<title>goodbye</title>
+<polygon fill="none" stroke="#000000" points="275.7009,-36 211.2709,-36 211.2709,0 275.7009,0 275.7009,-36"/>
+<text text-anchor="middle" x="243.4859" y="-13.8" font-family="Times,serif" font-size="14.00" fill="#000000">goodbye</text>
+</g>
+<!-- main + recommendation&#45;&gt;goodbye -->
+<g id="edge11" class="edge">
+<title>main + recommendation-&gt;goodbye</title>
+<path fill="none" stroke="#000000" d="M117.7668,-72.9551C143.3753,-61.7609 176.1734,-47.424 201.8483,-36.2009"/>
+<polygon fill="#000000" stroke="#000000" points="203.5488,-39.2774 211.3098,-32.065 200.7451,-32.8634 203.5488,-39.2774"/>
+</g>
+<!-- 2|1|0&#45;&gt;apologies -->
+<!-- 2|1|0&#45;&gt;goodbye -->
+<g id="edge13" class="edge">
+<title>2|1|0-&gt;goodbye</title>
+<path fill="none" stroke="#000000" d="M290.1601,-72.9551C282.708,-64.1809 273.6161,-53.4759 265.4432,-43.853"/>
+<polygon fill="#000000" stroke="#000000" points="267.9915,-41.4466 258.8503,-36.0904 262.6561,-45.9781 267.9915,-41.4466"/>
+</g>
+<!-- apologies&#45;&gt;goodbye -->
+<g id="edge14" class="edge">
+<title>apologies-&gt;goodbye</title>
+<path fill="none" stroke="#000000" d="M367.5927,-74.9798C343.2493,-63.8033 310.6556,-48.8389 284.979,-37.0503"/>
+<polygon fill="#000000" stroke="#000000" points="286.4086,-33.8555 275.8603,-32.8637 283.4879,-40.217 286.4086,-33.8555"/>
+</g>
+<!-- 3&#45;&gt;2|1|0 -->
+<!-- 3&#45;&gt;goodbye -->
+<g id="edge12" class="edge">
+<title>3-&gt;goodbye</title>
+<path fill="none" stroke="#000000" d="M222.4073,-72.9551C225.5708,-64.7074 229.3886,-54.7536 232.9011,-45.5962"/>
+<polygon fill="#000000" stroke="#000000" points="236.2337,-46.6806 236.5471,-36.0904 229.698,-44.1737 236.2337,-46.6806"/>
+</g>
+</g>
+</svg>
