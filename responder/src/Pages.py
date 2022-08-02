@@ -1,23 +1,18 @@
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
-from fake_useragent import UserAgent
 from selenium.webdriver import DesiredCapabilities
 from selenium.webdriver.support import expected_conditions as EC
 import pickle
-import time
 
-from .Constants import WbConstants as wb, OzConstants as oz
+import src.WbConstants as wb, src.OzConstants as oz
 
 class Page:
     
-    def __init__(self, url, driver_path, browser):
+    def __init__(self, url, driver_path, browser, port="9222"):
         self.url = url
-        agent = UserAgent()
-        # options.add_argument("debuggerAddress", "localhost:8080")
-        # options.add_experimental_option("debuggerAddress", "localhost:8080")
-        # options.set_preference("general.useragent.override", agent.random)
-        if browser == 'Firefox':
+        self.port = port
+        if browser == 'firefox':
             options = webdriver.FirefoxOptions()
             profile = webdriver.FirefoxProfile('settings\\profile')
             options.set_preference("dom.webdriver.enabled", False)
@@ -35,15 +30,10 @@ class Page:
                 options=options,
                 desired_capabilities = desired)
         
-        elif browser == 'Chrome':
+        elif browser == 'chrome':
             options = webdriver.ChromeOptions()
-            options.add_experimental_option("debuggerAddress", "127.0.0.1:9222")
-            # options.add_argument("--disable-blink-features=AutomationControlled")
+            options.add_experimental_option("debuggerAddress", "127.0.0.1:"+self.port)
             self.driver = webdriver.Chrome(executable_path=driver_path, chrome_options=options)
-
-        elif browser == 'Edge':
-            options = webdriver.EdgeOptions()
-            self.driver = webdriver.Edge(executable_path=driver_path)
         
         self.wait = WebDriverWait(self.driver, 20)
 
@@ -183,11 +173,8 @@ class OzPage(Page):
         return int(n)
 
     def get_articles(self):
-        cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
-        articles = []
-        for c in cards:
-            articles.append(c.find_element(By.XPATH, oz.ARTICLE_X).text)
-        return articles
+        articles = self.driver.find_elements(By.CLASS_NAME, oz.ARTICLE_CLASS_NAME)
+        return list(map(lambda x: x.text, articles))
 
     def get_open_buttons(self):
         buttons = self.driver.find_elements(By.XPATH, oz.OPEN_BUTTON_X)

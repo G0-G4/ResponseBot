@@ -1,4 +1,4 @@
-from ..Pages.Pages import Page, WbPage
+from .Pages import Page, WbPage, OzPage
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import time
@@ -129,7 +129,7 @@ class WbBot(Bot):
 
 class OzBot(Bot):
     
-    def __init__(self, page: WbPage, answer_file, longsleep, max_answers=100):
+    def __init__(self, page: OzPage, answer_file, longsleep, max_answers=100):
         self.max_answers = max_answers
         self.answers_count = 0
         super().__init__(page, answer_file, longsleep)

@@ -1,6 +1,6 @@
-from classes.Bots.Bots import *
-from classes.Pages.Pages import *
-from classes.Pages.Constants import WbConstants as wb, OzConstants as oz
+from src.Bots import *
+from src.Pages import *
+import src.WbConstants as wb, src.OzConstants as oz
 from selenium.common.exceptions import NoSuchWindowException, WebDriverException
 import json
 import schedule
@@ -8,46 +8,52 @@ import argparse
 import time
 from os.path import exists
 
-
-class CheckShop(argparse.Action):
-    def __init__(self, option_strings, dest, nargs=None, **kwargs):
-        self.shops = ['wb', 'oz']
-        super().__init__(option_strings, dest, **kwargs)
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        if values not in self.shops:
-            raise LookupError('shop not found. Should be from list: ' + ' '.join(self.shops))
-        setattr(namespace, self.dest, values)
-
-
 parser = argparse.ArgumentParser(description='Bot for automatic answering comments on e-shops')
 pause_duration = parser.add_mutually_exclusive_group(required=True)
 pause_duration.add_argument(
-    '-m',
-    metavar='minutes',
+    '--minutes', '-m',
     type = int,
+    metavar='',
     help = 'pause duration between answering all comments in minutes.')
 
 pause_duration.add_argument(
-    '-H',
-    metavar='hours',
-    type = int,
+    '--hours', '-hrs',
+    type = float,
+    metavar='',
     help = 'pause duration between answering all comments in hours.')
 
-parser.add_argument(
-    'shop',
-    metavar='shop',
-    type=str,
-    action=CheckShop,
-    help='enter e-shop name wb: wildberries, oz: ozon')
+browser_select = parser.add_mutually_exclusive_group(required=True)
+browser_select.add_argument(
+    '--firefox','-f',
+    action="store_const",
+    const="firefox",
+    dest="browser")
+browser_select.add_argument(
+    '--chrome', '-c',
+    action="store_const",
+    const="chrome",
+    dest="browser",
+    help = "chrome is used in debug mode. Launch it first")
+
+shop_select=parser.add_mutually_exclusive_group(required=True)
+shop_select.add_argument(
+    '--wildberries', '-wb', 
+    action="store_const",
+    const="wildberries",
+    dest="shop")
+shop_select.add_argument(
+    '--ozon', '-oz',
+    action="store_const",
+    const="ozon",
+    dest="shop")
 
 parser.add_argument(
     '-s',
     '--sleep',
     default=5,
-    metavar='sleep',
+    metavar='',
     type=int,
-    help='pause before processing one page. This pause is needed for loading page.')
+    help='pause before processing one page. This pause is needed for loading the page.')
 
 try:
     args = parser.parse_args()
@@ -56,10 +62,11 @@ except LookupError as e:
     exit()
 
 print(args)
-HOURS = args.H
-MINUTES = args.m
+HOURS = args.hours
+MINUTES = args.minutes
 SHOP = args.shop
 SLEEP = args.sleep
+BROWSER = args.browser
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -87,14 +94,13 @@ def process(page, bot):
         except Exception as e:
             print('[ERRROR]')
             print(f'{e=}, {type(e)=}')
-            # process(page, bot)
         print(time.strftime('%H-%M'))
 
-PAGE = {"wb": WbPage, "oz": OzPage}[SHOP]
-BOT = {"wb": WbBot, "oz": OzBot}[SHOP]
-CONSTANTS = {"wb": wb, "oz": oz}[SHOP]
+PAGE = {"wildberries": WbPage, "ozon": OzPage}[SHOP]
+BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
+CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
 
-page = PAGE(CONSTANTS.URL, settings['driver'], settings['browser'])
+page = PAGE(CONSTANTS.URL, settings['drivers'][BROWSER], BROWSER)
 bot = BOT(page, settings['answers'], SLEEP)
 if not exists(settings['cookies'][SHOP]):
     page.log_in()
