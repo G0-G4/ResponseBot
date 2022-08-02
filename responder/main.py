@@ -82,7 +82,7 @@ def process(page, bot):
         try:
             page.refresh()
             proc = bot.process()
-        except (NoSuchWindowException, WebDriverException) as e:
+        except (NoSuchWindowException) as e:
             exit()
         except Exception as e:
             print('[ERRROR]')
@@ -108,6 +108,9 @@ if MINUTES:
 elif HOURS:
     schedule.every(HOURS).hours.do(process, page, bot) 
 
-process(page, bot)
-while True:
-    schedule.run_pending()
+try:
+    process(page, bot)
+    while True:
+        schedule.run_pending()
+except KeyboardInterrupt as e:
+    exit()

@@ -35,8 +35,9 @@ class Bot:
         
         time.sleep(self.longsleep)
         not_answered_num = self.page.get_not_answered_number()
-        while not_answered_num != 0:
-            self.process_page()
+        run = True
+        while not_answered_num != 0 and run:
+            run = self.process_page()
             self.page.refresh()
             self.page.wait_load()
             time.sleep(self.longsleep)
@@ -111,6 +112,7 @@ class WbBot(Bot):
             self.page.wait.until(EC.element_to_be_clickable(submit)).click()
             if star <= 3:
                 self.save_comment(star, article, comment, answer)
+        return True
 
     # def process(self):
         
@@ -127,12 +129,18 @@ class WbBot(Bot):
 
 class OzBot(Bot):
     
+    def __init__(self, page: WbPage, answer_file, longsleep, max_answers=100):
+        self.max_answers = max_answers
+        self.answers_count = 0
+        super().__init__(page, answer_file, longsleep)
+    
     def type(self, text, elt):
         for letter in text:
             elt.send_keys(letter)
             time.sleep(0.05)
 
     def process_page(self):
+        print(self.answers_count)
         time.sleep(self.longsleep)
         stars = self.page.get_stars()
         # fields = self.page.get_input_fields()
@@ -144,19 +152,24 @@ class OzBot(Bot):
         for star, button, comment, article in zip(
             stars, open_buttons, comments, articles):
             self.page.wait.until(EC.element_to_be_clickable(button)).click()
-            time.sleep(0.8)
+            time.sleep(1.3)
             field = self.page.get_input_field()
             self.page.wait.until(EC.element_to_be_clickable(field)).clear()
             answer = self.generate_answer(star)
-            # self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
-            self.type(answer, field)
-            time.sleep(0.8)
+            self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+            # self.type(answer, field)
+            time.sleep(1.3)
             submit = self.page.get_submit_button()
             self.page.wait.until(EC.element_to_be_clickable(submit)).click()
-            time.sleep(0.8)
+            time.sleep(1.3)
             self.page.close_input()
             if star <= 3:
                 self.save_comment(star, article, comment, answer)
+            self.answers_count += 1
+            if self.answers_count > self.max_answers:
+                self.answers_count = 0
+                return False
+        return True
 
     # def process(self):
     #     time.sleep(self.longsleep)
