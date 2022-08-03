@@ -1,6 +1,5 @@
 from src.Bots import *
 from src.Pages import *
-import src.WbConstants as wb, src.OzConstants as oz
 from selenium.common.exceptions import NoSuchWindowException, WebDriverException
 import json
 import schedule
@@ -54,6 +53,14 @@ parser.add_argument(
     type=int,
     help='pause before processing one page. This pause is needed for loading the page.')
 
+parser.add_argument(
+    "--port", "-p",
+    type = str,
+    help = "chrome debugging port",
+    default = "9222",
+    metavar = ""
+)
+
 try:
     args = parser.parse_args()
 except LookupError as e:
@@ -66,6 +73,7 @@ MINUTES = args.minutes
 SHOP = args.shop
 LONGSLEEP = args.longsleep
 BROWSER = args.browser
+PORT = args.port
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -99,14 +107,14 @@ PAGE = {"wildberries": WbPage, "ozon": OzPage}[SHOP]
 BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
 CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
 
-page = PAGE(CONSTANTS.URL, settings['drivers'][BROWSER], BROWSER)
-bot = BOT(page, settings['answers'], LONGSLEEP)
-if not exists(settings['cookies'][SHOP]):
+page = PAGE(settings[SHOP]['url'], settings['drivers'][BROWSER], BROWSER, PORT)
+bot = BOT(page, settings[SHOP]['answers'], LONGSLEEP)
+if not exists(settings[SHOP]['cookies']):
     page.log_in()
     input('input anything after logging in')
-    page.save_cookies(settings['cookies'][SHOP])
+    page.save_cookies(settings[SHOP]['cookies'])
 else:
-    bot.authorize(settings['cookies'][SHOP]) 
+    bot.authorize(settings[SHOP]['cookies']) 
 
 if MINUTES:
     schedule.every(MINUTES).minutes.do(process, page, bot)

@@ -9,7 +9,7 @@ import src.WbConstants as wb, src.OzConstants as oz
 
 class Page:
     
-    def __init__(self, url, driver_path, browser, port="9222"):
+    def __init__(self, url, driver_path, browser, port="9222", wait=20):
         self.url = url
         self.port = port
         if browser == 'firefox':
@@ -34,18 +34,14 @@ class Page:
             options = webdriver.ChromeOptions()
             options.add_experimental_option("debuggerAddress", "127.0.0.1:"+self.port)
             self.driver = webdriver.Chrome(executable_path=driver_path, chrome_options=options)
-        
-        self.wait = WebDriverWait(self.driver, 20)
+        self.wait = WebDriverWait(self.driver, wait)
 
     def close(self):
         self.driver.close()
 
     def add_cookies(self, cookies_path):
         cookies = pickle.load(open(cookies_path, "rb"))
-        # print(type(cookies))
-        # print(cookies, '\n--------\n')
         for cookie in cookies:
-            # print(cookie)
             self.driver.add_cookie(cookie)
     
     def log_in(self):
@@ -56,46 +52,16 @@ class Page:
 
     def authorize(self, cookies_path):
         self.driver.get(self.url)
-        # time.sleep(3)
         self.add_cookies(cookies_path)
-        # input(">>>")
-        # pickle.dump(self.driver.get_cookies() , open("cookies.pkl","wb"))
-
-    def check_page(self):
-        raise NotImplementedError()
-
-    def get_stars(self):
-        raise NotImplementedError()
-
-    def get_input_fields(self):
-        raise NotImplementedError()
-
-    def get_next_button(self):
-        raise NotImplementedError()
 
     def implicitly_wait(self, seconds):
         self.driver.implicitly_wait(seconds)
-
-    def get_comments(self):
-        raise NotImplementedError()
-    
-    def get_articles(self):
-        raise NotImplementedError()
-
-    def get_not_answered_number(self):
-        raise NotImplementedError()
-
-    def wait_load(self):
-        raise NotImplementedError()
 
     def refresh(self):
         self.driver.refresh()
 
 
 class WbPage(Page):
-
-    def __init__(self, url, driver_path, driver):
-        super().__init__(url, driver_path, driver)
 
     def wait_load(self):
         print(self.driver.title)
@@ -178,7 +144,6 @@ class OzPage(Page):
 
     def get_open_buttons(self):
         buttons = self.driver.find_elements(By.XPATH, oz.OPEN_BUTTON_X)
-        # print(buttons)
         return buttons
 
     def get_input_field(self):

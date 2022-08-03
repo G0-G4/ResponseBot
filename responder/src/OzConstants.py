@@ -1,4 +1,4 @@
-URL = "https://seller.ozon.ru/app/reviews?filter=NOT_VIEWED"
+# URL = "https://seller.ozon.ru/app/reviews?filter=NOT_VIEWED"
 TITLE_TEXT = "Ozon: Торговая площадка"
 CARD_CLASS_NAME = "index___tr_2j4JP"
 ACTIVE_STAR_X = ".//*[@href = '#black-star--sprite']"

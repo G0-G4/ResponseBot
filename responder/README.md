@@ -10,7 +10,7 @@ a tool for automating answering comments on marketplaces.
 ## usage
 
 ```
-usage: main.py [-h] (--minutes  | --hours ) (--firefox | --chrome) (--wildberries | --ozon) [--longsleep]
+usage: main.py [-h] (--minutes  | --hours ) (--firefox | --chrome) (--wildberries | --ozon) [--longsleep] [--port]
 ```
 
 ## structure
@@ -35,21 +35,26 @@ chrome is used in debug mode to bypass cloudflare protecton so you should start 
 
 ```
 {
-    "answers": "path\\answers.json",
-    "cookies": {
-        "wildberries" : "path\\wbcookies.pkl",
-        "ozon" : "path\\ozcookies.pkl"
+    "wildberries": {
+        "answers": "path/wbanswers.json",
+        "cookies": "path\\wbcookies.pkl",
+        "url": "https://seller.wildberries.ru/feedback-question/feedbacks/not-answered-feedbacks"
     },
-    "drivers": {
-        "chrome": "path\\chromedriver.exe",
-        "firefox": "path\\firefoxdriver.exe"
+    "ozon": {
+        "answers": "path/ozanswers.json",
+        "cookies": "path\\ozcookies.pkl",
+        "url": "https://seller.ozon.ru/app/reviews?filter=NOT_VIEWED"
+    },
+    "drivers":{
+        "chrome":"path/chromedriver.exe",
+        "firefox":"path/geckodriver.exe"
     }
 }
 ```
 
 ## answer generating algorithm
 
-Algorithm is a bunch "if" statements.
+Algorithm is a bunch of "if" statements.
 ![algorithm](images/graph.svg)
 
 answer file should look like this. There should be keys "greetings", "gratitude",
@@ -64,10 +69,10 @@ answer file should look like this. There should be keys "greetings", "gratitude"
 
 ## TODO
 
-- [ ] debugging port selection
-- [ ] different answer files for different marketplaces
-- [ ] get rid off magical numbers in code
-- [ ] place urls in settings
+- [x] debugging port selection
+- [x] different answer files for different marketplaces
+- [x] get rid off magical numbers in code
+- [x] place urls in settings
 - [ ] comment class and comment iterator
 - [ ] database for saving information
 
