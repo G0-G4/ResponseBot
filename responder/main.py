@@ -50,8 +50,15 @@ parser.add_argument(
     '--longsleep', '-s',
     default=5,
     metavar='',
-    type=int,
+    type=float,
     help='pause before processing one page. This pause is needed for loading the page.')
+
+parser.add_argument(
+    '--shortsleep', '-ss',
+    default = 0.5,
+    metavar = '',
+    type = float,
+    help = 'pause before processing one page. This pause is needed for loading the page.')
 
 parser.add_argument(
     "--port", "-p",
@@ -72,6 +79,7 @@ HOURS = args.hours
 MINUTES = args.minutes
 SHOP = args.shop
 LONGSLEEP = args.longsleep
+SHORTSLEEP = args.shortsleep
 BROWSER = args.browser
 PORT = args.port
 
@@ -108,7 +116,7 @@ BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
 CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
 
 page = PAGE(settings[SHOP]['url'], settings['drivers'][BROWSER], BROWSER, PORT)
-bot = BOT(page, settings[SHOP]['answers'], LONGSLEEP)
+bot = BOT(page, settings[SHOP]['answers'], LONGSLEEP, SHORTSLEEP)
 if not exists(settings[SHOP]['cookies']):
     page.log_in()
     input('input anything after logging in')
