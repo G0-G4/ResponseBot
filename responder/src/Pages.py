@@ -1,9 +1,12 @@
+from xml.etree.ElementTree import Comment
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 from selenium.webdriver import DesiredCapabilities
 from selenium.webdriver.support import expected_conditions as EC
+from src.Comments import Comment
 import pickle
+import time
 
 import src.WbConstants as wb, src.OzConstants as oz
 
@@ -60,7 +63,6 @@ class Page:
     def refresh(self):
         self.driver.refresh()
 
-
 class WbPage(Page):
 
     def wait_load(self):
@@ -109,6 +111,39 @@ class WbPage(Page):
     def get_not_answered_number(self):
         return int(self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text)
 
+    def answer(self, answer, button, field, submit):
+        self.wait.until(EC.element_to_be_clickable(button)).click()
+        self.wait.until(EC.element_to_be_clickable(field)).clear()
+        self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+        time.sleep(1)
+        self.wait.until(EC.element_to_be_clickable(submit)).click()
+
+    
+    def comments(self):
+        time.sleep(5) 
+        not_answered_num = self.get_not_answered_number()
+        while not_answered_num != 0:
+            stars = self.get_stars()
+            fields = self.get_input_fields()
+            open_buttons = self.get_open_buttons()
+            submit_buttons = self.get_submit_buttons()
+            articles = self.get_articles()
+            comments = self.get_comments()
+            for star, field, button, comment, submit, article in zip(
+                stars, fields, open_buttons, comments, submit_buttons, articles):
+                # answer = self.generate_answer(star)
+                yield Comment(article, star, comment, "", "", self.answer, button, field, submit)
+                # self.page.wait.until(EC.element_to_be_clickable(button)).click()
+                # self.page.wait.until(EC.element_to_be_clickable(field)).clear()
+                # self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+                # time.sleep(self.shortsleep)
+                # self.page.wait.until(EC.element_to_be_clickable(submit)).click()
+                # if star <= 3:
+                #     self.save_comment(star, article, comment, answer)
+            self.refresh()
+            self.wait_load()
+            time.sleep(5)
+            not_answered_num = self.get_not_answered_number()
 
 class OzPage(Page):
 

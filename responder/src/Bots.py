@@ -79,26 +79,30 @@ class Bot:
 class WbBot(Bot):
         
     def process_page(self):
-        time.sleep(self.longsleep)
-        stars = self.page.get_stars()
-        fields = self.page.get_input_fields()
-        open_buttons = self.page.get_open_buttons()
-        submit_buttons = self.page.get_submit_buttons()
-        articles = self.page.get_articles()
-        comments = self.page.get_comments()
-        print(articles)
-        assert(len(stars) == len(fields) == len(open_buttons) == len(comments))
-        for star, field, button, comment, submit, article in zip(
-            stars, fields, open_buttons, comments, submit_buttons, articles):
-            self.page.wait.until(EC.element_to_be_clickable(button)).click()
-            self.page.wait.until(EC.element_to_be_clickable(field)).clear()
-            answer = self.generate_answer(star)
-            self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
-            time.sleep(self.shortsleep)
-            self.page.wait.until(EC.element_to_be_clickable(submit)).click()
-            if star <= 3:
-                self.save_comment(star, article, comment, answer)
-        return True
+
+        for comment in self.page.comments():
+            print(comment)
+            
+        # time.sleep(self.longsleep)
+        # stars = self.page.get_stars()
+        # fields = self.page.get_input_fields()
+        # open_buttons = self.page.get_open_buttons()
+        # submit_buttons = self.page.get_submit_buttons()
+        # articles = self.page.get_articles()
+        # comments = self.page.get_comments()
+        # print(articles)
+        # assert(len(stars) == len(fields) == len(open_buttons) == len(comments))
+        # for star, field, button, comment, submit, article in zip(
+        #     stars, fields, open_buttons, comments, submit_buttons, articles):
+        #     self.page.wait.until(EC.element_to_be_clickable(button)).click()
+        #     self.page.wait.until(EC.element_to_be_clickable(field)).clear()
+        #     answer = self.generate_answer(star)
+        #     self.page.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+        #     time.sleep(self.shortsleep)
+        #     self.page.wait.until(EC.element_to_be_clickable(submit)).click()
+        #     if star <= 3:
+        #         self.save_comment(star, article, comment, answer)
+        # return True
 
 class OzBot(Bot):
     
