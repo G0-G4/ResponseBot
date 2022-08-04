@@ -7,7 +7,7 @@ class Comment():
         self.name = name
         self.answer_func = answer_func
         self.func_args = args
-        self.func_kwarg = kwargs
+        self.func_kwargs = kwargs
     
     def answer(self, answer):
-        self.answer_func(answer, *self.func_args, **self.func_kwarg)
+        self.answer_func(answer, *self.func_args, **self.func_kwargs)
