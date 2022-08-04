@@ -76,7 +76,7 @@ class WbPage(Page):
 
     def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
         super().__init__(url, driver_path, browser, port, longsleep, shortsleep, wait)
-        self.title = oz.TITLE_TEXT
+        self.title = wb.TITLE_TEXT
 
     # def wait_load(self):
     #     print(self.driver.title)
