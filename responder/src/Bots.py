@@ -41,12 +41,12 @@ class Bot:
 
     def process(self):
         for comment in self.page.comments():
-            print(self.count)
             answer = self.generate_answer(comment.star)
             comment.answer(answer)
             if comment.star < 3:
                 self.save_comment(comment)
             self.count += 1
+            print(self.count)
             if self.count >= self.maxanswers:
                 break
         self.count = 0
