@@ -73,6 +73,6 @@ answer file should look like this. There should be keys "greetings", "gratitude"
 - [x] different answer files for different marketplaces
 - [x] get rid off magical numbers in code
 - [x] place urls in settings
-- [ ] comment class and comment iterator
+- [x] comment class and comment iterator
 - [ ] database for saving information
 

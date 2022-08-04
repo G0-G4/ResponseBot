@@ -1,17 +1,23 @@
+from xml.etree.ElementTree import Comment
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 from selenium.webdriver import DesiredCapabilities
 from selenium.webdriver.support import expected_conditions as EC
+from src.Comments import Comment
 import pickle
+import time
 
 import src.WbConstants as wb, src.OzConstants as oz
 
 class Page:
     
-    def __init__(self, url, driver_path, browser, port="9222", wait=20):
+    def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
         self.url = url
         self.port = port
+        self.longsleep = longsleep
+        self.shortsleep = shortsleep
+        self.tile = None
         if browser == 'firefox':
             options = webdriver.FirefoxOptions()
             profile = webdriver.FirefoxProfile('settings\\profile')
@@ -59,13 +65,23 @@ class Page:
 
     def refresh(self):
         self.driver.refresh()
+        time.sleep(self.longsleep)
 
+    def wait_load(self):
+        assert(self.title != None)
+        self.wait.until(EC.title_is(self.title))
+        # time.sleep(self.longsleep)
 
 class WbPage(Page):
 
-    def wait_load(self):
-        print(self.driver.title)
-        self.wait.until(EC.title_is(wb.TITLE_TEXT))
+    def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
+        super().__init__(url, driver_path, browser, port, longsleep, shortsleep, wait)
+        self.title = oz.TITLE_TEXT
+
+    # def wait_load(self):
+    #     print(self.driver.title)
+    #     self.wait.until(EC.title_is(wb.TITLE_TEXT))
+    #     time.sleep(self.longsleep())
 
     def check_page(self):
         return bool(self.driver.find_elements(By.XPATH, wb.TITLE_X))
@@ -109,11 +125,43 @@ class WbPage(Page):
     def get_not_answered_number(self):
         return int(self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text)
 
+    def answer(self, answer, button, field, submit):
+        self.wait.until(EC.element_to_be_clickable(button)).click()
+        self.wait.until(EC.element_to_be_clickable(field)).clear()
+        self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+        time.sleep(self.shortsleep)
+        self.wait.until(EC.element_to_be_clickable(submit)).click()
+
+    
+    def comments(self):
+        # time.sleep(self.longsleep) 
+        # count = 0
+        not_answered_num = self.get_not_answered_number()
+        while not_answered_num != 0:
+            stars = self.get_stars()
+            fields = self.get_input_fields()
+            open_buttons = self.get_open_buttons()
+            submit_buttons = self.get_submit_buttons()
+            articles = self.get_articles()
+            comments = self.get_comments()
+            for star, field, button, comment, submit, article in zip(
+                stars, fields, open_buttons, comments, submit_buttons, articles):
+                yield Comment(article, star, comment, "", "", self.answer, button, field, submit)
+                # if count >= self.maxanswers:
+                #     return
+            self.refresh()
+            # self.wait_load()
+            not_answered_num = self.get_not_answered_number()
 
 class OzPage(Page):
 
-    def wait_load(self):
-        self.wait.until(EC.title_is(oz.TITLE_TEXT))
+    def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
+        super().__init__(url, driver_path, browser, port, longsleep, shortsleep, wait)
+        self.title = oz.TITLE_TEXT
+
+    # def wait_load(self):
+    #     self.wait.until(EC.title_is(oz.TITLE_TEXT))
+    #     time.sleep(self.longsleep())
 
     def get_stars(self):
         cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
@@ -155,3 +203,37 @@ class OzPage(Page):
     def close_input(self):
         close_button = self.driver.find_element(By.CLASS_NAME, oz.CLOSE_BUTTON_CLASS_NAME)
         self.wait.until(EC.element_to_be_clickable(close_button)).click()
+
+    def answer(self, answer, button):
+        self.wait.until(EC.element_to_be_clickable(button)).click()
+        time.sleep(self.shortsleep)
+        field = self.get_input_field()
+        self.wait.until(EC.element_to_be_clickable(field)).clear()
+        self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
+        time.sleep(self.shortsleep)
+        submit = self.get_submit_button()
+        self.wait.until(EC.element_to_be_clickable(submit)).click()
+        time.sleep(self.shortsleep)
+        self.close_input()
+
+    
+    def comments(self):
+        # time.sleep(self.longsleep)
+        # count = 0
+        not_answered_num = self.get_not_answered_number()
+        while not_answered_num != 0:
+            time.sleep(self.longsleep)
+            stars = self.get_stars()
+            open_buttons = self.get_open_buttons()
+            articles = self.get_articles()
+            comments = self.get_comments()
+            print(articles)
+            for star, button, comment, article in zip(
+                stars, open_buttons, comments, articles):
+                yield Comment(article, star, comment, "", "", self.answer, button)
+                # count += 1
+                # if count >= self.maxanswers:
+                #     return
+            self.refresh()
+            # self.wait_load()
+            not_answered_num = self.get_not_answered_number()

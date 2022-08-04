@@ -68,6 +68,14 @@ parser.add_argument(
     metavar = ""
 )
 
+parser.add_argument(
+    "--maxanswers", "-ma",
+    type = float,
+    help = "maximum number of answers per chosen period",
+    default = float("inf"),
+    metavar = ""
+)
+
 try:
     args = parser.parse_args()
 except LookupError as e:
@@ -82,6 +90,7 @@ LONGSLEEP = args.longsleep
 SHORTSLEEP = args.shortsleep
 BROWSER = args.browser
 PORT = args.port
+MAXANSWERS = args.maxanswers
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -94,6 +103,27 @@ def update_setting(key, value):
     settings[key] = value
     with open (SETTINGS, 'w', encoding='utf-8') as f:
         json.dump(settings, f)
+
+
+PAGE = {"wildberries": WbPage, "ozon": OzPage}[SHOP]
+# BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
+CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
+
+page = PAGE(
+    url = settings[SHOP]['url'],
+    driver_path = settings['drivers'][BROWSER],
+    browser = BROWSER, 
+    port = PORT,
+    longsleep = LONGSLEEP,
+    shortsleep = SHORTSLEEP)
+bot = Bot(page, settings[SHOP]['answers'], MAXANSWERS)
+if not exists(settings[SHOP]['cookies']):
+    page.log_in()
+    input('input anything after logging in')
+    page.save_cookies(settings[SHOP]['cookies'])
+else:
+    bot.authorize(settings[SHOP]['cookies']) 
+
 
 
 def process(page, bot):
@@ -110,19 +140,6 @@ def process(page, bot):
             print('[ERRROR]')
             print(f'{e=}, {type(e)=}')
         print(time.strftime('%H-%M'))
-
-PAGE = {"wildberries": WbPage, "ozon": OzPage}[SHOP]
-BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
-CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
-
-page = PAGE(settings[SHOP]['url'], settings['drivers'][BROWSER], BROWSER, PORT)
-bot = BOT(page, settings[SHOP]['answers'], LONGSLEEP, SHORTSLEEP)
-if not exists(settings[SHOP]['cookies']):
-    page.log_in()
-    input('input anything after logging in')
-    page.save_cookies(settings[SHOP]['cookies'])
-else:
-    bot.authorize(settings[SHOP]['cookies']) 
 
 if MINUTES:
     schedule.every(MINUTES).minutes.do(process, page, bot)
