@@ -44,7 +44,7 @@ class Bot:
             answer = self.generate_answer(comment.star)
             comment.answer(answer)
             if comment.star < 3:
-                self.save_comment(comment)
+                self.save_comment(answer)
             self.count += 1
             print(self.count)
             if self.count >= self.maxanswers:
