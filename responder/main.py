@@ -116,7 +116,7 @@ page = PAGE(
     port = PORT,
     longsleep = LONGSLEEP,
     shortsleep = SHORTSLEEP)
-bot = Bot(page, settings[SHOP]['answers'], MAXANSWERS)
+bot = Bot(page, settings[SHOP]['answers'], MAXANSWERS, settings['database'])
 if not exists(settings[SHOP]['cookies']):
     page.log_in()
     input('input anything after logging in')
@@ -151,4 +151,5 @@ try:
     while True:
         schedule.run_pending()
 except KeyboardInterrupt as e:
+    # bot.commit_db()
     exit()

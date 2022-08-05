@@ -4,16 +4,18 @@ import time
 import json
 import random
 import csv
+import sqlite3
 from os.path import exists
 
 class Bot:
 
-    def __init__(self, page: Page, answer_file,  maxanswers=float("inf")):
+    def __init__(self, page: Page, answer_file,  maxanswers=float("inf"), db=None):
         self.time_format = "%W-%Y"
         self.comment_file = time.strftime(self.time_format) + '.csv'
         self.page = page
         self.maxanswers = maxanswers
         self.count = 0
+        self.open_db(db)
         print(self.comment_file)
         with open (answer_file, 'r', encoding='utf-8') as f:
             self.answers = json.load(f)
@@ -24,6 +26,20 @@ class Bot:
         self.page.authorize(cookies_path)
         self.page.wait_load()
 
+    def open_db(self, db):
+        self.con = sqlite3.connect(db)
+        self.cur = self.con.cursor()
+        self.cur.execute("""
+            CREATE TABLE IF NOT EXISTS comments (
+                article  TEXT,
+                star     INT,
+                date     INT,
+                name     TEXT, 
+                comment  TEXT, 
+                answer   TEXT,
+                shop     TEXT
+            )""")
+    
     # def process(self):
         
     #     time.sleep(self.longsleep)
@@ -42,13 +58,16 @@ class Bot:
     def process(self):
         for comment in self.page.comments():
             answer = self.generate_answer(comment.star)
-            comment.answer(answer)
-            if comment.star < 3:
-                self.save_comment(comment)
+            comment.set_answer(answer)
+            comment.commit()
+            self.write_db(comment)
+            # if comment.star < 3:
+            #     self.save_comment(comment)
             self.count += 1
             print(self.count)
             if self.count >= self.maxanswers:
                 break
+        self.commit_db()
         self.count = 0
         print("STOP")
 
@@ -87,6 +106,19 @@ class Bot:
         with open(self.comment_file, 'w', encoding = 'utf-8', newline = '') as f:
             writer = csv.writer(f, dialect='excel')
             writer.writerow(['article', 'star', 'comment', 'answer'])
+
+    def write_db(self, comment):
+        self.cur.execute("""
+            INSERT into comments VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (comment.article, comment.star, comment.date,
+        comment.name, comment.comment, comment.answer, comment.shop))
+
+    def commit_db(self):
+        self.con.commit()
+    
+    def __del__(self):
+        self.commit_db()
 
 
 # class WbBot(Bot):
