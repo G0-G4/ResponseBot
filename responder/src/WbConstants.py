@@ -9,4 +9,6 @@ NEXT_BUTTON_X = "//*[local-name() = 'svg'][@class = 'arrowIcon__3M6rmPQn1u backw
 TITLE_X = "//span[text() = 'Отзывы и вопросы']"
 COMMENT_X = "//span[@class = 'text__1R_iDETVqK size-h3__3_uW4kdzSO color-Black__VhYskwjFAZ cardUserText__1Jfa_7SDhZ']"
 ARTICLE_X = "//div[@class = 'cardASupplierArticle cardArticle__1F_lEP8x3-']/span"
+DATE_X = "//div[@class = 'cardCreateAt__IBZeybLEuU cardArticle__1F_lEP8x3-']/span"
+NAME_X = "//a[@class='browserLink__E67IXcQ1UA cardProductInfoProductLink__w2hwgGnlYx']/span"
 NOT_ANSWERED_X = "//span[@class = 'tabCount__2VcgjIsZUr']/span"

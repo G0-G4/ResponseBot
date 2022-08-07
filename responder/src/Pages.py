@@ -7,6 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from src.Comments import Comment
 import pickle
 import time
+import datetime
 
 import src.WbConstants as wb, src.OzConstants as oz
 
@@ -122,9 +123,22 @@ class WbPage(Page):
         articles = self.driver.find_elements(By.XPATH, wb.ARTICLE_X)
         return list(map(lambda x: x.text, articles))
 
+    def get_dates(self):
+        dates = self.driver.find_elements(By.XPATH, wb.DATE_X)
+        return [
+            int(datetime.datetime.strptime(
+                d.text, "%d.%m.%Y").timestamp())         
+            for d in dates
+            ]
+
+    def get_names(self):
+        names = self.driver.find_elements(By.XPATH, wb.NAME_X)
+        return [n.text for n in names]
+
     def get_not_answered_number(self):
         return int(self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text)
 
+    
     def answer(self, answer, button, field, submit):
         self.wait.until(EC.element_to_be_clickable(button)).click()
         self.wait.until(EC.element_to_be_clickable(field)).clear()
@@ -144,9 +158,13 @@ class WbPage(Page):
             submit_buttons = self.get_submit_buttons()
             articles = self.get_articles()
             comments = self.get_comments()
-            for star, field, button, comment, submit, article in zip(
-                stars, fields, open_buttons, comments, submit_buttons, articles):
-                yield Comment(article, star, comment, "", "", self.answer, button, field, submit)
+            dates = self.get_dates()
+            names = self.get_names()
+            print(dates)
+            print(names)
+            for article,  star,  comment,  date,  name,  button,       field,  submit in zip(
+                articles, stars, comments, dates, names, open_buttons, fields, submit_buttons):
+                yield Comment(article, star, comment, date, name,"wildberries", self.answer, button, field, submit)
                 # if count >= self.maxanswers:
                 #     return
             self.refresh()
@@ -190,6 +208,18 @@ class OzPage(Page):
         articles = self.driver.find_elements(By.CLASS_NAME, oz.ARTICLE_CLASS_NAME)
         return list(map(lambda x: x.text, articles))
 
+    def get_names(self):
+        names = self.driver.find_elements(By.XPATH, oz.NAME_X)
+        return list(map(lambda x: x.text, names))
+
+    def get_dates(self):
+        dates = self.driver.find_elements(By.XPATH, oz.DATE_X)
+        return [
+            int(datetime.datetime.strptime(
+                d.text, "%d.%m.%Y\n%H:%M").timestamp())         
+            for d in dates
+            ]
+
     def get_open_buttons(self):
         buttons = self.driver.find_elements(By.XPATH, oz.OPEN_BUTTON_X)
         return buttons
@@ -227,10 +257,14 @@ class OzPage(Page):
             open_buttons = self.get_open_buttons()
             articles = self.get_articles()
             comments = self.get_comments()
-            print(articles)
-            for star, button, comment, article in zip(
-                stars, open_buttons, comments, articles):
-                yield Comment(article, star, comment, "", "", self.answer, button)
+            dates = self.get_dates()
+            names = self.get_names()
+            # print(dates)
+            # print(articles)
+            # print(names)
+            for article,  star,  comment,  date,  name,  button in zip(
+                articles, stars, comments, dates, names, open_buttons):
+                yield Comment(article, star, comment, date, name,"ozon", self.answer, button)
                 # count += 1
                 # if count >= self.maxanswers:
                 #     return
