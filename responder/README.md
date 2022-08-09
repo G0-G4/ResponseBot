@@ -10,7 +10,8 @@ a tool for automating answering comments on marketplaces.
 ## usage
 
 ```
-usage: main.py [-h] (--minutes  | --hours ) (--firefox | --chrome) (--wildberries | --ozon) [--longsleep] [--port]
+usage: main.py [-h] (--minutes  | --hours ) (--firefox | --chrome) (--wildberries | --ozon) [--longsleep]
+               [--shortsleep] [--port] [--maxanswers]
 ```
 
 ## structure
@@ -21,15 +22,9 @@ usage: main.py [-h] (--minutes  | --hours ) (--firefox | --chrome) (--wildberrie
 |-settings
   |
   settings.json
-  profile
-  chromeprofile
 ```
 
-profile is a firefox profile used by tool (you can log to sites in it. But tool will also save cookies into provided path)
-
-chromeprofile is a chrome prifile.
-
-chrome is used in debug mode to bypass cloudflare protecton so you should start  up it like this: `chrome.exe --remote-debugging-port=9222 --user-data-dir="path\chromeprofile"`
+chrome is used in debug mode to bypass cloudflare protection, so you should launch it like this: `chrome.exe --remote-debugging-port=9222 --user-data-dir="path\chromeprofile"`
 
 ## settings example
 
@@ -74,5 +69,5 @@ answer file should look like this. There should be keys "greetings", "gratitude"
 - [x] get rid off magical numbers in code
 - [x] place urls in settings
 - [x] comment class and comment iterator
-- [ ] database for saving information
+- [x] database for saving information
 
