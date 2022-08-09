@@ -1,11 +1,14 @@
-from src.Bots import *
-from src.Pages import *
-from selenium.common.exceptions import NoSuchWindowException, WebDriverException
-import json
-import schedule
 import argparse
+import json
 import time
 from os.path import exists
+
+import schedule
+from selenium.common.exceptions import NoSuchWindowException
+
+from src.Bots import *
+from src.Pages import *
+
 
 parser = argparse.ArgumentParser(description='Bot for automatic answering comments on e-shops')
 pause_duration = parser.add_mutually_exclusive_group(required=True)
@@ -106,7 +109,6 @@ def update_setting(key, value):
 
 
 PAGE = {"wildberries": WbPage, "ozon": OzPage}[SHOP]
-# BOT = {"wildberries": WbBot, "ozon": OzBot}[SHOP]
 CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
 
 page = PAGE(
@@ -151,5 +153,4 @@ try:
     while True:
         schedule.run_pending()
 except KeyboardInterrupt as e:
-    # bot.commit_db()
     exit()

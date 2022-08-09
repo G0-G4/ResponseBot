@@ -1,41 +1,29 @@
-from xml.etree.ElementTree import Comment
-from selenium import webdriver
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.common.by import By
-from selenium.webdriver import DesiredCapabilities
-from selenium.webdriver.support import expected_conditions as EC
-from src.Comments import Comment
+import datetime
 import pickle
 import time
-import datetime
+from xml.etree.ElementTree import Comment
 
-import src.WbConstants as wb, src.OzConstants as oz
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+import src.OzConstants as oz
+import src.WbConstants as wb
+from src.Comments import Comment
+
 
 class Page:
     
     def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
-        self.url = url
-        self.port = port
-        self.longsleep = longsleep
+        self.url        = url
+        self.port       = port
+        self.longsleep  = longsleep
         self.shortsleep = shortsleep
         self.tile = None
-        if browser == 'firefox':
-            options = webdriver.FirefoxOptions()
-            profile = webdriver.FirefoxProfile('settings\\profile')
-            options.set_preference("dom.webdriver.enabled", False)
-            options.set_preference("useAutomationExtension", False)
-            options.set_preference("general.useragent.override","Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0")
 
-            profile.set_preference("dom.webdriver.enabled", False)
-            profile.set_preference('useAutomationExtension', False)
-            profile.set_preference("general.useragent.override","Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0")
-            profile.update_preferences()
-            desired = DesiredCapabilities.FIREFOX
-            self.driver = webdriver.Firefox(
-                firefox_profile=profile,
-                executable_path=driver_path,
-                options=options,
-                desired_capabilities = desired)
+        if browser == 'firefox':
+            self.driver = webdriver.Firefox(executable_path=driver_path)
         
         elif browser == 'chrome':
             options = webdriver.ChromeOptions()
@@ -71,18 +59,12 @@ class Page:
     def wait_load(self):
         assert(self.title != None)
         self.wait.until(EC.title_is(self.title))
-        # time.sleep(self.longsleep)
 
 class WbPage(Page):
 
     def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
         super().__init__(url, driver_path, browser, port, longsleep, shortsleep, wait)
         self.title = wb.TITLE_TEXT
-
-    # def wait_load(self):
-    #     print(self.driver.title)
-    #     self.wait.until(EC.title_is(wb.TITLE_TEXT))
-    #     time.sleep(self.longsleep())
 
     def check_page(self):
         return bool(self.driver.find_elements(By.XPATH, wb.TITLE_X))
@@ -139,36 +121,29 @@ class WbPage(Page):
         return int(self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text)
 
     
-    def answer(self, answer, button, field, submit):
+    def __answer(self, answer, button, field, submit):
         self.wait.until(EC.element_to_be_clickable(button)).click()
         self.wait.until(EC.element_to_be_clickable(field)).clear()
         self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
-        time.sleep(self.shortsleep)
         self.wait.until(EC.element_to_be_clickable(submit)).click()
+        time.sleep(self.shortsleep)
 
     
     def comments(self):
-        # time.sleep(self.longsleep) 
-        # count = 0
         not_answered_num = self.get_not_answered_number()
         while not_answered_num != 0:
-            stars = self.get_stars()
-            fields = self.get_input_fields()
-            open_buttons = self.get_open_buttons()
+            stars          = self.get_stars()
+            fields         = self.get_input_fields()
+            open_buttons   = self.get_open_buttons()
             submit_buttons = self.get_submit_buttons()
-            articles = self.get_articles()
-            comments = self.get_comments()
-            dates = self.get_dates()
-            names = self.get_names()
-            print(dates)
-            print(names)
+            articles       = self.get_articles()
+            comments       = self.get_comments()
+            dates          = self.get_dates()
+            names          = self.get_names()
             for article,  star,  comment,  date,  name,  button,       field,  submit in zip(
                 articles, stars, comments, dates, names, open_buttons, fields, submit_buttons):
-                yield Comment(article, star, comment, date, name,"wildberries", self.answer, button, field, submit)
-                # if count >= self.maxanswers:
-                #     return
+                yield Comment(article, star, comment, None, date, name,"wildberries", self.__answer, button, field, submit)
             self.refresh()
-            # self.wait_load()
             not_answered_num = self.get_not_answered_number()
 
 class OzPage(Page):
@@ -176,10 +151,6 @@ class OzPage(Page):
     def __init__(self, url, driver_path, browser, port="9222", longsleep=5, shortsleep=0.5, wait=20):
         super().__init__(url, driver_path, browser, port, longsleep, shortsleep, wait)
         self.title = oz.TITLE_TEXT
-
-    # def wait_load(self):
-    #     self.wait.until(EC.title_is(oz.TITLE_TEXT))
-    #     time.sleep(self.longsleep())
 
     def get_stars(self):
         cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
@@ -191,7 +162,6 @@ class OzPage(Page):
 
     def get_comments(self):
         textblocks = self.driver.find_elements(By.CLASS_NAME, oz.TEXTBLOCK_CLASS_NAME)
-        print(len(textblocks))
         comments = []
         for t in textblocks:
             t = t.find_elements(By.XPATH, "./child::*")
@@ -234,7 +204,7 @@ class OzPage(Page):
         close_button = self.driver.find_element(By.CLASS_NAME, oz.CLOSE_BUTTON_CLASS_NAME)
         self.wait.until(EC.element_to_be_clickable(close_button)).click()
 
-    def answer(self, answer, button):
+    def __answer(self, answer, button):
         self.wait.until(EC.element_to_be_clickable(button)).click()
         time.sleep(self.shortsleep)
         field = self.get_input_field()
@@ -248,26 +218,17 @@ class OzPage(Page):
 
     
     def comments(self):
-        # time.sleep(self.longsleep)
-        # count = 0
         not_answered_num = self.get_not_answered_number()
         while not_answered_num != 0:
             time.sleep(self.longsleep)
-            stars = self.get_stars()
+            stars        = self.get_stars()
             open_buttons = self.get_open_buttons()
-            articles = self.get_articles()
-            comments = self.get_comments()
-            dates = self.get_dates()
-            names = self.get_names()
-            # print(dates)
-            # print(articles)
-            # print(names)
+            articles     = self.get_articles()
+            comments     = self.get_comments()
+            dates        = self.get_dates()
+            names        = self.get_names()
             for article,  star,  comment,  date,  name,  button in zip(
                 articles, stars, comments, dates, names, open_buttons):
-                yield Comment(article, star, comment, date, name,"ozon", self.answer, button)
-                # count += 1
-                # if count >= self.maxanswers:
-                #     return
+                yield Comment(article, star, comment, None, date, name,"ozon", self.__answer, button)
             self.refresh()
-            # self.wait_load()
             not_answered_num = self.get_not_answered_number()
