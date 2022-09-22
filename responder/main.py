@@ -153,4 +153,5 @@ try:
     while True:
         schedule.run_pending()
 except KeyboardInterrupt as e:
+    bot.commit_db()
     exit()

@@ -42,7 +42,7 @@ class Bot:
             print(self.count)
             if self.count >= self.maxanswers:
                 break
-        self.__commit_db()
+        self.commit_db()
         self.count = 0
         print("STOP")
 
@@ -74,8 +74,8 @@ class Bot:
         (comment.article, comment.star, comment.date,
         comment.name, comment.comment, comment.answer, comment.shop))
 
-    def __commit_db(self):
+    def commit_db(self):
         self.con.commit()
-    
+        
     def __del__(self):
-        self.__commit_db()
+        self.commit_db()
