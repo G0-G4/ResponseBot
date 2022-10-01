@@ -141,6 +141,8 @@ def process(page, bot):
         except Exception as e:
             print('[ERRROR]')
             print(f'{e=}, {type(e)=}')
+        finally:
+            bot.commit_db()
         print(time.strftime('%H-%M'))
 
 if MINUTES:

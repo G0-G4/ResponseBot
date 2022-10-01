@@ -71,11 +71,15 @@ class WbPage(Page):
     
     def get_stars(self):
         articles = self.driver.find_elements(By.CLASS_NAME,
-            wb.ARTICLE_CONTAINER_CLASS_NAME)
+            wb.CARD_CLASS_NAME)
         stars = []
         for article in articles:
-            s = article.find_elements(By.XPATH, wb.ACTIVE_STAR_X)
-            stars.append(len(s))
+            rating = 0
+            st = article.find_elements(By.XPATH, wb.STAR_X)
+            for s in st:
+                if s.get_attribute('style') == 'width: 16px;':
+                    rating += 1
+            stars.append(rating)
         return stars
 
     def get_input_fields(self):
@@ -83,8 +87,8 @@ class WbPage(Page):
         return input_fields
 
     def get_open_buttons(self):
-        open_buttons = self.driver.find_elements(By.CLASS_NAME,
-            wb.OPEN_BUTTON_CLASS_NAME)
+        open_buttons = self.driver.find_elements(By.XPATH,
+            wb.OPEN_BUTTON_X)
         return open_buttons
 
     def get_submit_buttons(self):
@@ -118,7 +122,10 @@ class WbPage(Page):
         return [n.text for n in names]
 
     def get_not_answered_number(self):
-        return int(self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text)
+        n = self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text
+        if '+' in n:
+            return int(n[:-1])
+        return int(n)
 
     
     def __answer(self, answer, button, field, submit):
