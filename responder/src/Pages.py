@@ -87,9 +87,11 @@ class WbPage(Page):
         return input_fields
 
     def get_open_buttons(self):
-        open_buttons = self.driver.find_elements(By.XPATH,
-            wb.OPEN_BUTTON_X)
-        return open_buttons
+        # articles = self.driver.find_elements(By.CLASS_NAME,
+        #     wb.CARD_CLASS_NAME)
+
+        # open_buttons = [a.find_element(By.XPATH, wb.OPEN_BUTTON_X) for a in articles]
+        return self.driver.find_elements(By.CLASS_NAME, wb.OPEN_BUTTON_CLASS_NAME)
 
     def get_submit_buttons(self):
         submit_buttons = self.driver.find_elements(By.XPATH,
@@ -106,8 +108,9 @@ class WbPage(Page):
         return comments
 
     def get_articles(self):
-        articles = self.driver.find_elements(By.XPATH, wb.ARTICLE_X)
-        return list(map(lambda x: x.text, articles))
+        articles = self.driver.find_elements(By.CLASS_NAME,
+            wb.CARD_CLASS_NAME)
+        return [a.find_element(By.XPATH, wb.ARTICLE_X).text for a in articles]
 
     def get_dates(self):
         dates = self.driver.find_elements(By.XPATH, wb.DATE_X)
