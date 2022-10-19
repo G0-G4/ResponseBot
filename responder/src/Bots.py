@@ -34,15 +34,18 @@ class Bot:
             )""")
 
     def process(self):
+        i = 0
         for comment in self.page.comments():
             comment.answer = self.generate_answer(comment.star)
             comment.commit()
             self.__write_db(comment)
             self.count += 1
             print(self.count)
+            if self.count % 10 == 0:
+                self.commit_db()
             if self.count >= self.maxanswers:
+                self.commit_db()
                 break
-        self.commit_db()
         self.count = 0
         print("STOP")
 
