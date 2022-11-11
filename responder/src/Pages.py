@@ -179,7 +179,7 @@ class OzPage(Page):
         return comments
 
     def get_not_answered_number(self):
-        n = self.driver.find_element(By.XPATH, oz.NOT_ANSWERED_X).text
+        n = self.driver.find_elements(By.XPATH, oz.NOT_ANSWERED_X)[1].text
         if '+' in n:
             return int(n[:-1])
         return int(n)

@@ -73,7 +73,7 @@ class Bot:
         return answer
 
     def __write_db(self, comment):
-        self.cur.execute("INSERT into comments VALUES (?, ?, ?, ?, ?, ?, ?)",
+        self.cur.execute("INSERT into comments(article, star, date, name, comment, answer, shop) VALUES (?, ?, ?, ?, ?, ?, ?)",
         (comment.article, comment.star, comment.date,
         comment.name, comment.comment, comment.answer, comment.shop))
 
