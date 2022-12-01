@@ -24,6 +24,7 @@ class Bot:
         self.cur = self.con.cursor()
         self.cur.execute("""
             CREATE TABLE IF NOT EXISTS comments (
+                ID       INTEGER PRIMARY KEY AUTOINCREMENT,
                 article  TEXT,
                 star     INT,
                 date     INT,

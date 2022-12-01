@@ -7,6 +7,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.keys import Keys
 
 import src.OzConstants as oz
 import src.WbConstants as wb
@@ -129,7 +130,6 @@ class WbPage(Page):
         if '+' in n:
             return int(n[:-1])
         return int(n)
-
     
     def __answer(self, answer, button, field, submit):
         self.wait.until(EC.element_to_be_clickable(button)).click()
@@ -137,7 +137,6 @@ class WbPage(Page):
         self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
         self.wait.until(EC.element_to_be_clickable(submit)).click()
         time.sleep(self.shortsleep)
-
     
     def comments(self):
         not_answered_num = self.get_not_answered_number()
@@ -214,6 +213,23 @@ class OzPage(Page):
         close_button = self.driver.find_element(By.CLASS_NAME, oz.CLOSE_BUTTON_CLASS_NAME)
         self.wait.until(EC.element_to_be_clickable(close_button)).click()
 
+    def load_more(self):
+        print('loading more')
+        i = 0
+        body = self.driver.find_element(By.CSS_SELECTOR, 'body')
+        body.send_keys(Keys.PAGE_DOWN)
+        time.sleep(self.shortsleep)
+        while (load := self.driver.find_elements(By.CLASS_NAME, oz.LOAD_CLASS_NAME)) and i < 100:
+            btn = load[0]
+            self.wait.until(EC.element_to_be_clickable(btn)).click()
+            body.send_keys(Keys.PAGE_DOWN)
+            time.sleep(self.shortsleep)
+            i += 10
+        for _ in range(100):
+            body.send_keys(Keys.PAGE_UP)
+            time.sleep(0.1)
+        
+
     def __answer(self, answer, button):
         self.wait.until(EC.element_to_be_clickable(button)).click()
         time.sleep(self.shortsleep)
@@ -229,16 +245,17 @@ class OzPage(Page):
     
     def comments(self):
         not_answered_num = self.get_not_answered_number()
-        while not_answered_num != 0:
-            time.sleep(self.longsleep)
-            stars        = self.get_stars()
-            open_buttons = self.get_open_buttons()
-            articles     = self.get_articles()
-            comments     = self.get_comments()
-            dates        = self.get_dates()
-            names        = self.get_names()
-            for article,  star,  comment,  date,  name,  button in zip(
-                articles, stars, comments, dates, names, open_buttons):
-                yield Comment(article, star, comment, None, date, name,"ozon", self.__answer, button)
-            self.refresh()
-            not_answered_num = self.get_not_answered_number()
+        self.load_more()
+        # while not_answered_num != 0:
+        time.sleep(self.longsleep)
+        stars        = self.get_stars()
+        open_buttons = self.get_open_buttons()
+        articles     = self.get_articles()
+        comments     = self.get_comments()
+        dates        = self.get_dates()
+        names        = self.get_names()
+        for article,  star,  comment,  date,  name,  button in zip(
+            articles, stars, comments, dates, names, open_buttons):
+            yield Comment(article, star, comment, None, date, name,"ozon", self.__answer, button)
+            # self.refresh()
+            # not_answered_num = self.get_not_answered_number()
