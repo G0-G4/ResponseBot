@@ -244,9 +244,7 @@ class OzPage(Page):
 
     
     def comments(self):
-        not_answered_num = self.get_not_answered_number()
         self.load_more()
-        # while not_answered_num != 0:
         time.sleep(self.longsleep)
         stars        = self.get_stars()
         open_buttons = self.get_open_buttons()
@@ -257,5 +255,3 @@ class OzPage(Page):
         for article,  star,  comment,  date,  name,  button in zip(
             articles, stars, comments, dates, names, open_buttons):
             yield Comment(article, star, comment, None, date, name,"ozon", self.__answer, button)
-            # self.refresh()
-            # not_answered_num = self.get_not_answered_number()
