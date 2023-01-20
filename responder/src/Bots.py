@@ -37,7 +37,7 @@ class Bot:
     def process(self):
         i = 0
         for comment in self.page.comments():
-            comment.answer = self.generate_answer(comment.star)
+            comment.answer = self.generate_answer(comment.star, comment.comment)
             comment.commit()
             self.__write_db(comment)
             self.count += 1
@@ -50,25 +50,34 @@ class Bot:
         self.count = 0
         print("STOP")
 
-    def generate_answer(self, star):
+    def generate_answer(self, star, comment):
+        comment = comment and not comment.isspace()
         prob = 0.3
         answer = random.choice(self.answers['greetings'])
         if star >= 4:
             if random.random() < prob:
                 answer += ' ' + random.choice(self.answers[str(star)])
             else:
-                answer += ' ' + random.choice(self.answers['gratitude'])
-            if random.random() < 0.5:
+                if comment:
+                    answer += ' ' + random.choice(self.answers['gratitude'])
+                else:
+                    answer += ' ' + random.choice(self.answers['gratitude no commnet'])
+            if random.random() < 0.5 and comment:
                 answer += ' ' + random.choice(self.answers['main']) + ' ' +  random.choice(self.answers['recommendations'])
         
         elif star == 3:
-            answer += ' ' + random.choice(self.answers['3'])
+            if comment:
+                answer += ' ' + random.choice(self.answers['3'])
+            else:
+                answer += ' ' + random.choice(self.answers['3 no comment'])
 
         elif star < 3:
             if random.random() < prob:
                 answer += ' ' + random.choice(self.answers[str(star)])
             else:
                 answer += ' ' + random.choice(self.answers['apologies'])
+            if comment:
+                answer += ' ' + random.choice(self.answers['examination'])
         
         answer += ' ' + random.choice(self.answers['goodbye'])
         return answer
