@@ -1,9 +1,10 @@
 import argparse
 import json
 import time
+import time
 from os.path import exists
 
-import schedule
+# import schedule
 from selenium.common.exceptions import NoSuchWindowException
 
 from src.Bots import *
@@ -11,18 +12,18 @@ from src.Pages import *
 
 
 parser = argparse.ArgumentParser(description='Bot for automatic answering comments on e-shops')
-pause_duration = parser.add_mutually_exclusive_group(required=True)
-pause_duration.add_argument(
-    '--minutes', '-m',
-    type = int,
-    metavar='',
-    help = 'pause duration between answering all comments in minutes.')
+# pause_duration = parser.add_mutually_exclusive_group(required=True)
+# pause_duration.add_argument(
+#     '--minutes', '-m',
+#     type = int,
+#     metavar='',
+#     help = 'pause duration between answering all comments in minutes.')
 
-pause_duration.add_argument(
-    '--hours', '-hrs',
-    type = float,
-    metavar='',
-    help = 'pause duration between answering all comments in hours.')
+# pause_duration.add_argument(
+#     '--hours', '-hrs',
+#     type = float,
+#     metavar='',
+#     help = 'pause duration between answering all comments in hours.')
 
 browser_select = parser.add_mutually_exclusive_group(required=True)
 browser_select.add_argument(
@@ -61,7 +62,7 @@ parser.add_argument(
     default = 0.5,
     metavar = '',
     type = float,
-    help = 'pause before processing one page. This pause is needed for loading the page.')
+    help = 'pause between answers.')
 
 parser.add_argument(
     "--port", "-p",
@@ -74,10 +75,17 @@ parser.add_argument(
 parser.add_argument(
     "--maxanswers", "-ma",
     type = float,
-    help = "maximum number of answers per chosen period",
+    help = "maximum number of answers",
     default = float("inf"),
     metavar = ""
 )
+
+# parser.add_argument(
+#     "--export", "-e",
+#     type = int,
+#     help = "export last n days to excel",
+#     metavar = ""
+# )
 
 try:
     args = parser.parse_args()
@@ -86,14 +94,15 @@ except LookupError as e:
     exit()
 
 print(args)
-HOURS = args.hours
-MINUTES = args.minutes
+# HOURS = args.hours
+# MINUTES = args.minutes
 SHOP = args.shop
 LONGSLEEP = args.longsleep
 SHORTSLEEP = args.shortsleep
 BROWSER = args.browser
 PORT = args.port
 MAXANSWERS = args.maxanswers
+# DAYS = args.export
 
 SETTINGS = r'settings\settings.json'
 NAME = 'wbResponder'
@@ -119,12 +128,12 @@ page = PAGE(
     longsleep = LONGSLEEP,
     shortsleep = SHORTSLEEP)
 bot = Bot(page, settings[SHOP]['answers'], MAXANSWERS, settings['database'])
-if not exists(settings[SHOP]['cookies']):
-    page.log_in()
-    input('input anything after logging in')
-    page.save_cookies(settings[SHOP]['cookies'])
-else:
-    bot.authorize(settings[SHOP]['cookies']) 
+# if not exists(settings[SHOP]['cookies']):
+#     page.log_in()
+#     input('input anything after logging in')
+#     page.save_cookies(settings[SHOP]['cookies'])
+# else:
+#     bot.authorize(settings[SHOP]['cookies']) 
 
 
 
@@ -134,7 +143,8 @@ def process(page, bot):
         print('process start')
         print(time.strftime('%H-%M'))
         try:
-            page.refresh()
+            if SHOP == 'wildberries':
+                page.refresh()
             proc = bot.process()
         except (NoSuchWindowException) as e:
             exit()
@@ -145,15 +155,15 @@ def process(page, bot):
             bot.commit_db()
         print(time.strftime('%H-%M'))
 
-if MINUTES:
-    schedule.every(MINUTES).minutes.do(process, page, bot)
-elif HOURS:
-    schedule.every(HOURS).hours.do(process, page, bot) 
+# if MINUTES:
+#     schedule.every(MINUTES).minutes.do(process, page, bot)
+# elif HOURS:
+#     schedule.every(HOURS).hours.do(process, page, bot) 
 
 try:
     process(page, bot)
-    while True:
-        schedule.run_pending()
+    # while True:
+    #     schedule.run_pending()
 except KeyboardInterrupt as e:
     bot.commit_db()
     exit()

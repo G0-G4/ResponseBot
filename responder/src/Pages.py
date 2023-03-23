@@ -244,7 +244,7 @@ class OzPage(Page):
 
     
     def comments(self):
-        self.load_more()
+        # self.load_more()
         time.sleep(self.longsleep)
         stars        = self.get_stars()
         open_buttons = self.get_open_buttons()
