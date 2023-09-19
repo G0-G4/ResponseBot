@@ -1,6 +1,7 @@
 import datetime
 import pickle
 import time
+import logging
 from xml.etree.ElementTree import Comment
 
 from selenium import webdriver
@@ -68,15 +69,19 @@ class WbPage(Page):
         self.title = wb.TITLE_TEXT
 
     def check_page(self):
-        return bool(self.driver.find_elements(By.XPATH, wb.TITLE_X))
+        res = self.driver.find_elements(By.XPATH, wb.TITLE_X)
+        logging.info(res)
+        return bool(res)
     
     def get_stars(self):
         articles = self.driver.find_elements(By.CLASS_NAME,
             wb.CARD_CLASS_NAME)
+        logging.info(articles)
         stars = []
         for article in articles:
             rating = 0
             st = article.find_elements(By.XPATH, wb.STAR_X)
+            logging.info(st)
             for s in st:
                 if s.get_attribute('style') == 'width: 16px;':
                     rating += 1
@@ -85,36 +90,40 @@ class WbPage(Page):
 
     def get_input_fields(self):
         input_fields = self.driver.find_elements(By.TAG_NAME, wb.TEXTAREA_TAG)
+        logging.info(input_fields)
         return input_fields
 
     def get_open_buttons(self):
-        # articles = self.driver.find_elements(By.CLASS_NAME,
-        #     wb.CARD_CLASS_NAME)
-
-        # open_buttons = [a.find_element(By.XPATH, wb.OPEN_BUTTON_X) for a in articles]
-        return self.driver.find_elements(By.CLASS_NAME, wb.OPEN_BUTTON_CLASS_NAME)
+        res = self.driver.find_elements(By.XPATH, wb.OPEN_BUTTON_X)
+        logging.info(res)
+        return res
 
     def get_submit_buttons(self):
         submit_buttons = self.driver.find_elements(By.XPATH,
             wb.SUBMIT_BUTTON_X)
+        logging.info(submit_buttons)
         return submit_buttons
 
     def get_next_button(self):
         next_button = self.driver.find_elements(By.XPATH, wb.NEXT_BUTTON_X)
+        logging.info(next_button)
         return next_button[0] if next_button else None
 
     def get_comments(self):
         comments = self.driver.find_elements(By.XPATH, wb.COMMENT_X)
+        logging.info(comments)
         comments = list(map(lambda x: x.text, comments))
         return comments
 
     def get_articles(self):
         articles = self.driver.find_elements(By.CLASS_NAME,
             wb.CARD_CLASS_NAME)
+        logging.info(articles)
         return [a.find_element(By.XPATH, wb.ARTICLE_X).text for a in articles]
 
     def get_dates(self):
         dates = self.driver.find_elements(By.XPATH, wb.DATE_X)
+        logging.info(dates)
         return [
             int(datetime.datetime.strptime(
                 d.text, "%d.%m.%Y").timestamp())         
@@ -123,10 +132,12 @@ class WbPage(Page):
 
     def get_names(self):
         names = self.driver.find_elements(By.XPATH, wb.NAME_X)
+        logging.info(names)
         return [n.text for n in names]
 
     def get_not_answered_number(self):
         n = self.driver.find_element(By.XPATH, wb.NOT_ANSWERED_X).text
+        logging.info(n)
         if '+' in n:
             return int(n[:-1])
         return int(n)
@@ -163,36 +174,37 @@ class OzPage(Page):
 
     def get_stars(self):
         cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
+        logging.info(cards)
         stars = []
         for card in cards:
             s = card.find_elements(By.XPATH, oz.ACTIVE_STAR_X)
+            logging.info(s)
             stars.append(len(s))
         return stars
 
     def get_comments(self):
         textblocks = self.driver.find_elements(By.CLASS_NAME, oz.TEXTBLOCK_CLASS_NAME)
+        logging.info(textblocks)
         comments = []
         for t in textblocks:
             t = t.find_elements(By.XPATH, "./child::*")
+            logging.info(t)
             comments.append(' '.join(map(lambda x: x.text, t)))
         return comments
 
-    def get_not_answered_number(self):
-        n = self.driver.find_elements(By.XPATH, oz.NOT_ANSWERED_X)[1].text
-        if '+' in n:
-            return int(n[:-1])
-        return int(n)
-
     def get_articles(self):
         articles = self.driver.find_elements(By.CLASS_NAME, oz.ARTICLE_CLASS_NAME)
+        logging.info(articles)
         return list(map(lambda x: x.text, articles))
 
     def get_names(self):
         names = self.driver.find_elements(By.XPATH, oz.NAME_X)
+        logging.info(names)
         return list(map(lambda x: x.text, names))
 
     def get_dates(self):
         dates = self.driver.find_elements(By.XPATH, oz.DATE_X)
+        logging.info(dates)
         return [
             int(datetime.datetime.strptime(
                 d.text, "%d.%m.%Y\n%H:%M").timestamp())         
@@ -201,20 +213,26 @@ class OzPage(Page):
 
     def get_open_buttons(self):
         buttons = self.driver.find_elements(By.XPATH, oz.OPEN_BUTTON_X)
+        logging.info(buttons)
         return buttons
 
     def get_input_field(self):
-        return self.driver.find_element(By.TAG_NAME, oz.INPUT_TAG)
+        res = self.driver.find_element(By.TAG_NAME, oz.INPUT_TAG)
+        logging.info(res)
+        return res
 
     def get_submit_button(self):
-        return self.driver.find_element(By.XPATH, oz.SUBMIT_BUTTON_X)
+        res = self.driver.find_element(By.XPATH, oz.SUBMIT_BUTTON_X)
+        logging.info(res)
+        return res
 
     def close_input(self):
         close_button = self.driver.find_element(By.CLASS_NAME, oz.CLOSE_BUTTON_CLASS_NAME)
+        logging.info(close_button)
         self.wait.until(EC.element_to_be_clickable(close_button)).click()
 
     def load_more(self):
-        print('loading more')
+        logging.info('loading more')
         i = 0
         body = self.driver.find_element(By.CSS_SELECTOR, 'body')
         body.send_keys(Keys.PAGE_DOWN)
@@ -228,7 +246,6 @@ class OzPage(Page):
         for _ in range(100):
             body.send_keys(Keys.PAGE_UP)
             time.sleep(0.1)
-        
 
     def __answer(self, answer, button):
         self.wait.until(EC.element_to_be_clickable(button)).click()
@@ -241,10 +258,8 @@ class OzPage(Page):
         self.wait.until(EC.element_to_be_clickable(submit)).click()
         time.sleep(self.shortsleep)
         self.close_input()
-
     
     def comments(self):
-        # self.load_more()
         time.sleep(self.longsleep)
         stars        = self.get_stars()
         open_buttons = self.get_open_buttons()

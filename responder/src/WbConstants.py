@@ -4,8 +4,8 @@ CARD_CLASS_NAME = "Card__card-content-container__5XETTWfmBX"
 STAR_LIST = 'Rating-stars-list__vWtLY5CRLo'
 STAR_X = ".//*[local-name() = 'span' and @class = 'Rating-button__active-icon__1JF+x9YlIK']"
 TEXTAREA_TAG  = "textarea"
-# OPEN_BUTTON_X = ".//button[@class='Button-link__iXk1+0eepT Button-link--button__7L73KxiKRu Button-link--only-icon__kTpIYFijnn Button-link--only-icon-big__Oo+z592oJW Button-link--button-big__5AX276KsEc Button-link--no-text-big__EaHc-Zx7tV']"
-OPEN_BUTTON_CLASS_NAME = 'Feedbacks-answer-form__buttons-container__uqfLlnEVq4'
+OPEN_BUTTON_X = "//span[@class='Text__MKl1+7+m5K Text--h4-bold__BIFKyC7y4m Text--inherit__xvtOjR6raT']"
+OPEN_BUTTON_CLASS_NAME = 'Text__MKl1+7+m5K Text--h4-bold__BIFKyC7y4m Text--inherit__xvtOjR6raT'
 SUBMIT_BUTTON_X = "//button[@class = 'Button-link__iXk1+0eepT Button-link--button__7L73KxiKRu Button-link--accent__WILInNNAQt Button-link--button-big__5AX276KsEc']"
 NEXT_BUTTON_X = "//*[local-name() = 'svg'][@class = 'arrowIcon__3M6rmPQn1u backwards']/.."
 TITLE_X = "//span[text() = 'Отзывы и вопросы']"

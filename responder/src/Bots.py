@@ -1,6 +1,7 @@
 import json
 import random
 import sqlite3
+import logging
 
 from .Pages import Page
 
@@ -41,14 +42,14 @@ class Bot:
             comment.commit()
             self.__write_db(comment)
             self.count += 1
-            print(self.count)
+            logging.info(self.count)
             if self.count % 10 == 0:
                 self.commit_db()
             if self.count >= self.maxanswers:
                 self.commit_db()
                 break
         self.count = 0
-        print("STOP")
+        logging.info("STOP")
 
     def generate_answer(self, star, comment):
         comment = comment and not comment.isspace()
