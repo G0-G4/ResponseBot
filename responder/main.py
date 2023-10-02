@@ -3,41 +3,51 @@ import json
 import time
 import time
 import logging
-from os.path import exit
+import platform
+import os
+from selenium.common.exceptions import WebDriverException
 
-from selenium.common.exceptions import NoSuchWindowException
+from source.Bots import *
+from source.Pages import *
+from source.Accepter import Accepter
+from source.Writers import *
+from updaters import *
 
-from src.Bots import *
-from src.Pages import *
-
-FORMAT = "[%(filename)s %(funcName)s] %(message)s"
+FORMAT = '| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s'
 logging.basicConfig(format=FORMAT, level=logging.INFO)
 parser = argparse.ArgumentParser(description='Bot for automatic answering comments on e-shops')
 
-browser_select = parser.add_mutually_exclusive_group(required=True)
-browser_select.add_argument(
-    '--firefox','-f',
-    action="store_const",
-    const="firefox",
-    dest="browser")
-browser_select.add_argument(
-    '--chrome', '-c',
-    action="store_const",
-    const="chrome",
-    dest="browser",
-    help = "chrome is used in debug mode. Launch it first")
-
-shop_select=parser.add_mutually_exclusive_group(required=True)
+shop_select = parser.add_mutually_exclusive_group(required=True)
 shop_select.add_argument(
     '--wildberries', '-wb', 
-    action="store_const",
-    const="wildberries",
-    dest="shop")
+    action='store_const',
+    const='wildberries',
+    dest='shop')
 shop_select.add_argument(
     '--ozon', '-oz',
-    action="store_const",
-    const="ozon",
-    dest="shop")
+    action='store_const',
+    const='ozon',
+    dest='shop')
+
+writer_select = parser.add_mutually_exclusive_group(required=True)
+writer_select.add_argument(
+    "--csv",
+    action='store_const',
+    const='csv',
+    dest='writer'
+)
+writer_select.add_argument(
+    "--sqlite",
+    action='store_const',
+    const='sqlite',
+    dest='writer'
+)
+writer_select.add_argument(
+    "--void",
+    action='store_const',
+    const='void',
+    dest='writer'
+)
 
 parser.add_argument(
     '--longsleep', '-s',
@@ -54,79 +64,85 @@ parser.add_argument(
     help = 'pause between answers.')
 
 parser.add_argument(
-    "--port", "-p",
+    '--port', '-p',
     type = str,
-    help = "chrome debugging port",
-    default = "9222",
-    metavar = ""
+    help = 'chrome debugging port',
+    default = '9222',
+    metavar = ''
 )
 
 parser.add_argument(
-    "--maxanswers", "-ma",
+    '--maxanswers', '-ma',
     type = float,
-    help = "maximum number of answers",
-    default = float("inf"),
-    metavar = ""
+    help = 'maximum number of answers',
+    default = float('inf'),
+    metavar = ''
 )
 
-try:
-    args = parser.parse_args()
-except LookupError as e:
-    logging.error(e)
-    exit()
+parser.add_argument(
+    '--fromstar', '-fs',
+    type = int,
+    default=0,
+    metavar=''
+)
+
+args = parser.parse_args()
 
 logging.debug(args)
-SHOP = args.shop
-LONGSLEEP = args.longsleep
-SHORTSLEEP = args.shortsleep
-BROWSER = args.browser
-PORT = args.port
-MAXANSWERS = args.maxanswers
 
 SETTINGS = r'settings\settings.json'
-NAME = 'wbResponder'
 
 with open (SETTINGS, 'r', encoding='utf-8') as f:
     settings = json.load(f)
 
-def update_setting(key, value):
-    global settings
-    settings[key] = value
-    with open (SETTINGS, 'w', encoding='utf-8') as f:
-        json.dump(settings, f)
+with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
+    answers = json.load(f)
 
 
-PAGE = {"wildberries": WbPage, "ozon": OzPage}[SHOP]
-CONSTANTS = {"wildberries": wb, "ozon": oz}[SHOP]
+PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
+CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
+WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer}[args.writer]
+if platform.architecture()[0] == '64bit':
+    DRIVER = settings['driver_folder'] + 'chromedriver-win64/chromedriver.exe'
+else:
+    DRIVER = settings['driver_folder'] + 'chromedriver-win32/chromedriver.exe'
 
-page = PAGE(
-    url = settings[SHOP]['url'],
-    driver_path = settings['drivers'][BROWSER],
-    browser = BROWSER, 
-    port = PORT,
-    longsleep = LONGSLEEP,
-    shortsleep = SHORTSLEEP)
-bot = Bot(page, settings[SHOP]['answers'], MAXANSWERS, settings['database'])
+try:
+    page = PAGE(
+        url = settings[args.shop]['url'],
+        driver_path = DRIVER,
+        port = args.port,
+        longsleep = args.longsleep,
+        shortsleep = args.shortsleep)
 
-def process(page, bot):
+    bot = Bot(
+        page,
+        answers,
+        Accepter(args.fromstar, set(answers['stop_words'])),
+        args.maxanswers,
+        WRITER(settings['database']),
+        )
+except WebDriverException as e:
+    logging.error(e)
+    if 'only supports Chrome version' in e.msg or 'executable needs to be in PATH' in e.msg:
+        logging.warning('need to update chrome driver')
+        logging.info('trying to update chrome driver')
+        update_chrome_drive()
+        logging.info('restart program')
+        exit()
+
+def process(bot):
     proc = True
     while proc:
         logging.info('process start')
         logging.info(time.strftime('%H-%M'))
         try:
-            if SHOP == 'wildberries':
-                page.refresh()
             proc = bot.process()
-        except (NoSuchWindowException) as e:
+        except KeyboardInterrupt as e:
             exit()
         except Exception as e:
             logging.error(f'{e=}, {type(e)=}')
-        finally:
-            bot.commit_db()
         logging.info(time.strftime('%H-%M'))
 
-try:
-    process(page, bot)
-except KeyboardInterrupt as e:
-    bot.commit_db()
-    exit()
+if __name__ == '__main__':
+    process(bot)

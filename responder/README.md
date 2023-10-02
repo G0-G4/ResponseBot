@@ -1,73 +1,44 @@
 # responder
 
-a tool for automating answering comments on marketplaces.
+инструмент для автоматизации ответов на отзывы на маркетплейсах
 
-## supported marketplaces
+## поддерживаемые маркетплейсы
 
 * wildberries
 * ozon
 
-## usage
+## использование
 
 ```
-usage: main.py [-h] (--minutes  | --hours ) (--firefox | --chrome) (--wildberries | --ozon) [--longsleep]
-               [--shortsleep] [--port] [--maxanswers]
+usage: main.py [-h] (--firefox | --chrome) (--wildberries | --ozon) [--longsleep] [--shortsleep] [--port]
+               [--maxanswers]
+
+Bot for automatic answering comments on e-shops
+
+optional arguments:
+  -h, --help           show this help message and exit
+  --firefox, -f
+  --chrome, -c         chrome is used in debug mode. Launch it first
+  --wildberries, -wb
+  --ozon, -oz
+  --longsleep , -s     pause before processing one page. This pause is needed for loading the page.
+  --shortsleep , -ss   pause between answers.
+  --port , -p          chrome debugging port
+  --maxanswers , -ma   maximum number of answers
 ```
+* запустить хром в debug режиме `chrome.exe --remote-debugging-port=9222`, можно использовать файл startchrome.cmd
+* перейти на страницу с отзывами маркетплейса
+* запустить бота
+* дождаться остановки или остановить принудительно комбинацией клавишь `ctrl+c`
 
-## structure
+## генерация ответов
 
-```
-|-src
-|-main.py
-|-settings
-  |
-  settings.json
-```
+бот составляет ответы на основе 
 
-chrome is used in debug mode to bypass cloudflare protection, so you should launch it like this: `chrome.exe --remote-debugging-port=9222 --user-data-dir="path\chromeprofile"`
+## настройка
 
-## settings example
+## установка
 
-```
-{
-    "wildberries": {
-        "answers": "path/wbanswers.json",
-        "cookies": "path\\wbcookies.pkl",
-        "url": "https://seller.wildberries.ru/feedback-question/feedbacks/not-answered-feedbacks"
-    },
-    "ozon": {
-        "answers": "path/ozanswers.json",
-        "cookies": "path\\ozcookies.pkl",
-        "url": "https://seller.ozon.ru/app/reviews?filter=NOT_VIEWED"
-    },
-    "drivers":{
-        "chrome":"path/chromedriver.exe",
-        "firefox":"path/geckodriver.exe"
-    }
-}
-```
-
-## answer generating algorithm
-
-Algorithm is a bunch of "if" statements.
-![algorithm](images/graph.svg)
-
-answer file should look like this. There should be keys "greetings", "gratitude",
-"apologies", "main", "recommendations", "goodbye", "5", "4", "3", "2", "1", "0".
-```
-{
-    "greetings": [greeting1, greeting2 ...],
-
-    "gratitude": [gratitude1, gratitude2 ...] ...
-}
-```
-
-## TODO
-
-- [x] debugging port selection
-- [x] different answer files for different marketplaces
-- [x] get rid off magical numbers in code
-- [x] place urls in settings
-- [x] comment class and comment iterator
-- [x] database for saving information
-
+## вопросы
+#### почему бот вдруг перестал работать?
+Скорее всего сайт маркетплейса немного поменял структура и бот не может найти необходимые элементы.
