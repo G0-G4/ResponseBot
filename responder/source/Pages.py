@@ -9,6 +9,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.keys import Keys
+from selenium.common.exceptions import StaleElementReferenceException
 
 import source.OzConstants as oz
 import source.WbConstants as wb
@@ -228,19 +229,23 @@ class OzPage(Page):
 
     def load_more(self):
         logging.debug('loading more')
-        i = 0
         body = self.driver.find_element(By.CSS_SELECTOR, 'body')
-        body.send_keys(Keys.PAGE_DOWN)
+        btns = self.driver.find_elements(By.CLASS_NAME, oz.LOAD_CLASS_NAME)
+        logging.debug(len(btns))
+        if(len(btns) != 4):
+            logging.info('нет необходимости в подгрузке отзывов')
+            return
+        btn = btns[-1]
+        try:
+            for _ in range(20):
+                time.sleep(self.shortsleep)
+                body.send_keys(Keys.PAGE_DOWN)
+                self.wait.until(EC.element_to_be_clickable(btn)).click()
+        except:
+            StaleElementReferenceException
         time.sleep(self.shortsleep)
-        while (load := self.driver.find_elements(By.CLASS_NAME, oz.LOAD_CLASS_NAME)) and i < 100:
-            btn = load[0]
-            self.wait.until(EC.element_to_be_clickable(btn)).click()
-            body.send_keys(Keys.PAGE_DOWN)
-            time.sleep(self.shortsleep)
-            i += 10
-        for _ in range(100):
-            body.send_keys(Keys.PAGE_UP)
-            time.sleep(0.1)
+        body.send_keys(Keys.PAGE_UP)
+        logging.info('подгрузка отзывов закончена')
 
     def __answer(self, answer, button):
         self.wait.until(EC.element_to_be_clickable(button)).click()
@@ -256,6 +261,7 @@ class OzPage(Page):
 
     def comments(self):
         time.sleep(self.longsleep)
+        self.load_more()
         stars        = self.get_stars()
         open_buttons = self.get_open_buttons()
         articles     = self.get_articles()

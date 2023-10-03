@@ -11,4 +11,4 @@ INPUT_TAG = 'textarea'
 SUBMIT_BUTTON_X = "//button[@class = 'custom-button_button_3J3_R custom-button__theme_primary_3rZS1 custom-button__size_small_OBQ08 custom-button_textAlignCenter_1TYna index_responseButton_D0whZ']"
 CLOSE_BUTTON_CLASS_NAME = "index_close_3pXQY"
 DATE_X = "//*[@class='index_time_3Zvqi']/.."
-LOAD_CLASS_NAME = 'custom-button__theme_link_1LyqJ'
+LOAD_CLASS_NAME = 'custom-button_text_Ajx8V'

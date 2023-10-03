@@ -14,7 +14,7 @@ from source.Writers import *
 from updaters import *
 
 FORMAT = '| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s'
-logging.basicConfig(format=FORMAT, level=logging.INFO)
+logging.basicConfig(format=FORMAT, level=logging.DEBUG)
 parser = argparse.ArgumentParser(description='Bot for automatic answering comments on e-shops')
 
 shop_select = parser.add_mutually_exclusive_group(required=True)
