@@ -28,7 +28,7 @@ def update_chrome_drive():
 
 def update_self():
     try:
-        current_version = 'v0.0.1'
+        current_version = 'v1.0.0'
         s = requests.Session()
         response = s.get('https://api.github.com/repos/G0-G4/ResponseBot/releases/latest')
         data = response.json()
@@ -36,21 +36,20 @@ def update_self():
             print('есть более новая версия.', data['tag_name'], 'текущая -', current_version)
             print('Информация о новой версии:')
             print(data['body'])
-        print('Загрузить обновление?')
-        ans = input('введите да/нет >> ')
-        if(ans.lower().strip() == 'да'):
-            print('скачивание новой версии')
-            url = list(filter(lambda x : x['name'] == 'main.exe', data['assets']))[0]['browser_download_url']
-            response = s.get(url)
-            if (response.status_code == 200):
-                with open('main.exe', mode='wb') as file:
-                    file.write(response.content)
-                print('обновление завершено, перезапустите программу')
-                exit()
-            else:
-                print('не удалось произвести обновление')
-        else:
-            print('обновление не будет произведено')
+            print('Загрузить обновление?')
+            ans = input('введите да/нет >> ')
+            if(ans.lower().strip() == 'да'):
+                print('скачивание новой версии')
+                url = list(filter(lambda x : x['name'] == 'main.exe', data['assets']))[0]['browser_download_url']
+                response = s.get(url)
+                if (response.status_code == 200):
+                    os.rename('main.exe', 'main_old.exe')
+                    with open('main.exe', mode='wb') as file:
+                        file.write(response.content)
+                    print('обновление завершено, перезапустите программу')
+                    exit()
+                else:
+                    print('не удалось произвести обновление')
     except Exception as e:
         logging.error(e)
-        print('при обновление что-то пошло не так')
+        print('при обновлении что-то пошло не так')

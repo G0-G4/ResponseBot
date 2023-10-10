@@ -83,7 +83,6 @@ class Bot:
         return answer
     
     def example_answers(self):
-        print(__name__)
         logger.info('example answers')
         for star in range(6):
             print('=' * 10)

@@ -28,7 +28,7 @@ def get_args():
     writer_select.add_argument(
         "--sqlite",
         action='store_const',
-        help='сохранять отзывы и ответы в db файл. Может быть открыт например с помощью sqlitebrowser ',
+        help='сохранять отзывы и ответы в db файл. Может быть открыт, например с помощью sqlitebrowser ',
         const='sqlite',
         dest='writer'
     )
@@ -45,7 +45,7 @@ def get_args():
         default=5,
         metavar='',
         type=float,
-        help='пауза перед началом обработки страницы. Нужна чтобы страница успела загрузиться.')
+        help='пауза перед началом обработки страницы. Нужна, чтобы страница успела загрузиться.')
 
     parser.add_argument(
         '--shortsleep', '-ss',
