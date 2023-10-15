@@ -27,10 +27,8 @@ class Bot:
                     continue # проверить, что он удачно перейдет к следующему комментарию
                 comment.answer = self.generate_answer(comment.star, comment.comment)
                 self.answer_with_retry(comment, 3)
-                # comment.commit()
                 logger.info(self.count)
                 if self.count >= self.maxanswers:
-                    self.commit_db()
                     break
                 self.count += 1
             self.count = 0

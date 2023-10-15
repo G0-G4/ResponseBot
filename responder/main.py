@@ -51,9 +51,9 @@ PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
 CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer}[args.writer]
 if platform.architecture()[0] == '64bit':
-    DRIVER = settings['driver_folder'] + 'chromedriver-win64/chromedriver.exe'
+    DRIVER = settings['driver_folder'] + '/chromedriver-win64/chromedriver.exe'
 else:
-    DRIVER = settings['driver_folder'] + 'chromedriver-win32/chromedriver.exe'
+    DRIVER = settings['driver_folder'] + '/chromedriver-win32/chromedriver.exe'
 
 try:
     page = PAGE(
@@ -71,10 +71,13 @@ try:
         )
 except WebDriverException as e:
     logging.error(e)
-    if 'only supports Chrome version' in e.msg or 'executable needs to be in PATH' in e.msg:
-        print('необходимо обновить драйвер')
-        print('попытка обновить драйвер')
-        update_chrome_drive()
+    if ('only supports Chrome version' in e.msg or
+        'executable needs to be in PATH' in e.msg or
+        'Unable to locate or obtain driver for chrome' in e.msg):
+        print('необходимо скачать драйвер')
+        print(e.msg)
+        print('попытка скачать драйвер')
+        update_chrome_drive(settings['driver_folder'], e.msg)
         print('перезапустите программу.')
         exit()
 
