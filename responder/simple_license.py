@@ -14,5 +14,5 @@ def check_license(email: str, key: str):
 
 
 if __name__ == '__main__':
-    print(generate_license('redacted@example.invalid'))
-    print(check_license('redacted@example.invalid', '9e5ce16ccf01b08bfee7e3dec03e5553'))
+    mail = input('email >> ')
+    print(generate_license(mail))

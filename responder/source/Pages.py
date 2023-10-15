@@ -273,7 +273,6 @@ class OzPage(Page):
         self.close_input()
 
     def comments(self):
-        time.sleep(self.longsleep)
         need_load_more = True
         while need_load_more:
             need_load_more = self.load_more()
