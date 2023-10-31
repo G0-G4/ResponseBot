@@ -70,7 +70,7 @@ try:
         WRITER(settings['database']),
         )
 except WebDriverException as e:
-    logging.error(e)
+    logger.error(e)
     if ('only supports Chrome version' in e.msg or
         'executable needs to be in PATH' in e.msg or
         'Unable to locate or obtain driver for chrome' in e.msg):
@@ -95,11 +95,11 @@ def process(bot):
             exit()
         except Exception as e:
             fails += 1
-            logging.error(f'{e=}, {type(e)=}')
-            logger.warn('произошла ошибка, пробую обновить страницу и начать заново')
+            logger.error(f'{e=}, {type(e)=}')
+            logger.warning('произошла ошибка, пробую обновить страницу и начать заново')
             bot.page.refresh()
     if fails >= 3:
-        logger.warn(f'Произошло больше {retries} ошибок подряд. Программа остановлена.')
+        logger.warning(f'Произошло больше {retries} ошибок подряд. Программа остановлена.')
     logger.info(time.strftime('%H-%M'))
 
 if __name__ == '__main__':

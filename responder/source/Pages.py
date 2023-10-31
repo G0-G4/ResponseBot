@@ -176,48 +176,44 @@ class OzPage(Page):
         self.title = oz.TITLE_TEXT
         self.times = 10
 
-    def get_stars(self):
-        cards = self.driver.find_elements(By.CLASS_NAME, oz.CARD_CLASS_NAME)
-        logger.debug(len(cards))
-        stars = []
-        for card in cards:
-            s = card.find_elements(By.XPATH, oz.ACTIVE_STAR_X)
-            stars.append(len(s))
-        logger.debug(stars)
-        return stars
+    def refresh(self):
+        self.driver.refresh()
+        time.sleep(self.shortsleep)
+        self.wait.until(EC.element_to_be_clickable(self.get_tab())).click()
+        time.sleep(self.longsleep)
 
-    def get_comments(self):
-        textblocks = self.driver.find_elements(By.CLASS_NAME, oz.TEXTBLOCK_CLASS_NAME)
-        comments = []
-        for t in textblocks:
-            t = t.find_elements(By.XPATH, "./child::*")
-            comments.append(' '.join(map(lambda x: x.text, t)))
-        logger.debug(comments)
-        return comments
+    def get_tab(self):
+        tab = self.driver.find_elements(By.CLASS_NAME, oz.TABS_CLASS)[1].find_elements(By.TAG_NAME, 'button')[2] # просмотренные
+        logger.debug(tab)
+        return tab
 
-    def get_articles(self):
-        articles = self.driver.find_elements(By.CLASS_NAME, oz.ARTICLE_CLASS_NAME)
-        logger.debug(list(map(lambda x: x.text, articles)))
-        return list(map(lambda x: x.text, articles))
+    def get_rows(self):
+        rows = self.driver.find_elements(By.CLASS_NAME, oz.ROW_CLASS)[1:] # все кроме шапки
+        logger.debug(f'кол-во строк {len(rows)}')
+        return rows
 
-    def get_names(self):
-        names = self.driver.find_elements(By.XPATH, oz.NAME_X)
-        logger.debug(list(map(lambda x: x.text, names)))
-        return list(map(lambda x: x.text, names))
+    def get_cells(self, row):
+        return row.find_elements(By.CLASS_NAME, oz.CELL_CLASS)
 
-    def get_dates(self):
-        dates = self.driver.find_elements(By.XPATH, oz.DATE_X)
-        logger.debug(len(dates))
-        return [
-            int(datetime.datetime.strptime(
-                d.text, "%d.%m.%Y\n%H:%M").timestamp())         
-            for d in dates
-            ]
+    def get_star(self, cells) -> int:
+        logger.debug(cells[6].text)
+        return int(cells[6].text)
 
-    def get_open_buttons(self):
-        buttons = self.driver.find_elements(By.XPATH, oz.OPEN_BUTTON_X)
-        logger.debug(len(buttons))
-        return buttons
+    def get_comment(self, cells):
+        logger.debug(cells[5].text)
+        return cells[5].text
+
+    def get_name_and_article(self, cells):
+        logger.debug(cells[3].text)
+        return cells[3].text.split('\n')
+
+    def get_date(self, cells) -> int:
+        logger.debug(cells[1].text)
+        return int(datetime.datetime.strptime(cells[1].text, "%d.%m.%Y\n%H:%M").timestamp())   
+
+    def get_open_button(self, cells):
+        logger.debug(cells[5])
+        return cells[5]
 
     def get_input_field(self):
         res = self.driver.find_element(By.TAG_NAME, oz.INPUT_TAG)
@@ -225,7 +221,7 @@ class OzPage(Page):
         return res
 
     def get_submit_button(self):
-        res = self.driver.find_element(By.XPATH, oz.SUBMIT_BUTTON_X)
+        res = self.driver.find_elements(By.CLASS_NAME, oz.SUBMIT_BUTTON_CLASS)[-1]
         logger.debug(res)
         return res
 
@@ -235,13 +231,16 @@ class OzPage(Page):
         self.wait.until(EC.element_to_be_clickable(close_button)).click()
 
     def load_more(self) -> bool:
-        logger.debug('подгрузка отзывов')
+        logger.info('подгрузка отзывов')
         btns = self.driver.find_elements(By.CLASS_NAME, oz.LOAD_CLASS_NAME)
         logger.debug(len(btns))
-        if(len(btns) != 4):
+        if(len(btns) != 2):
             logger.info('нет необходимости в подгрузке отзывов')
             return False
         btn = btns[-1]
+        if btn.text == 'Сбросить фильтры':
+            logger.info('товары не найдены')
+            return False
         try:
             for _ in range(self.times):
                 time.sleep(self.shortsleep)
@@ -276,13 +275,12 @@ class OzPage(Page):
         need_load_more = True
         while need_load_more:
             need_load_more = self.load_more()
-            stars        = self.get_stars()
-            open_buttons = self.get_open_buttons()
-            articles     = self.get_articles()
-            comments     = self.get_comments()
-            dates        = self.get_dates()
-            names        = self.get_names()
-            for article,  star,  comment,  date,  name,  button in zip(
-                articles, stars, comments, dates, names, open_buttons):
+            for row in self.get_rows():
+                cells = self.get_cells(row)
+                name, article = self.get_name_and_article(cells)
+                star = self.get_star(cells)
+                comment = self.get_comment(cells)
+                date = self.get_date(cells)
+                button = self.get_open_button(cells)
                 yield Comment(article, star, comment, None, date, name,"ozon", self.__answer, button)
             self.refresh()
