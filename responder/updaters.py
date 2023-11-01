@@ -50,7 +50,7 @@ def get_bit_depth():
 
 def update_self():
     try:
-        current_version = 'v1.0.1'
+        current_version = 'v1.0.2'
         s = requests.Session()
         response = s.get('https://api.github.com/repos/G0-G4/ResponseBot/releases/latest')
         data = response.json()
