@@ -11,13 +11,14 @@ logger = logging.getLogger(__name__)
 
 class Bot:
 
-    def __init__(self, page: Page, answers: dict, accepter: Accepter, maxanswers: int, writer : Writer):
+    def __init__(self, page: Page, answers: dict, accepter: Accepter, maxanswers: int, writer : Writer, demo: bool):
         self.page       = page
         self.maxanswers = maxanswers
         self.count      = 0
         self.accepter   = accepter
         self.answers    = answers
         self.writer     = writer
+        self.demo       = demo
 
     def process(self):
         with self.writer:
@@ -37,7 +38,7 @@ class Bot:
     def answer_with_retry(self, comment: Comment, n: int):
         for i in range(n):
             try:
-                comment.commit()
+                comment.commit(self.demo)
                 self.writer.write(comment)
                 return
             except Exception as e:

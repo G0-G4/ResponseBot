@@ -42,9 +42,9 @@ if args.answers:
     exit()
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
-if not check_license(settings['email'], settings['key']):
-    print('ключ не действителен')
-    exit()
+if DEMO := not check_license(settings['email'], settings['key']):
+    print('ключ не действителен. Используется демонстрационный режим')
+    # exit()
 
 
 PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
@@ -68,6 +68,7 @@ try:
         Accepter(args.fromstar, set(answers['stop_words'])),
         args.maxanswers,
         WRITER(settings['database']),
+        DEMO
         )
 except WebDriverException as e:
     logger.error(e)

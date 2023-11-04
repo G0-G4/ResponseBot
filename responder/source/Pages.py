@@ -140,7 +140,7 @@ class WbPage(Page):
             return int(n[:-1])
         return int(n)
     
-    def __answer(self, answer, button, field, submit):
+    def __answer(self, answer, demo, button, field, submit):
         self.i += 1
         try:
             self.close_input()
@@ -149,7 +149,8 @@ class WbPage(Page):
         self.wait.until(EC.element_to_be_clickable(button)).click()
         self.wait.until(EC.element_to_be_clickable(field)).clear()
         self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
-        self.wait.until(EC.element_to_be_clickable(submit)).click()
+        if not demo:
+            self.wait.until(EC.element_to_be_clickable(submit)).click()
         time.sleep(self.shortsleep)
     
     def comments(self):
@@ -255,7 +256,7 @@ class OzPage(Page):
         logger.info('подгрузка отзывов закончена')
         return True
 
-    def __answer(self, answer, button):
+    def __answer(self, answer, demo, button):
         try:
             self.close_input()
         except (StaleElementReferenceException, NoSuchElementException) as e:
@@ -267,7 +268,8 @@ class OzPage(Page):
         self.wait.until(EC.element_to_be_clickable(field)).send_keys(answer)
         time.sleep(self.shortsleep)
         submit = self.get_submit_button()
-        self.wait.until(EC.element_to_be_clickable(submit)).click()
+        if not demo:
+            self.wait.until(EC.element_to_be_clickable(submit)).click()
         time.sleep(self.shortsleep)
         self.close_input()
 
