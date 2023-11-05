@@ -73,5 +73,5 @@ def update_self():
                 else:
                     print('не удалось произвести обновление')
     except Exception as e:
-        logging.error(e)
+        logging.debug(e)
         print('при обновлении что-то пошло не так')

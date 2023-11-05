@@ -84,4 +84,10 @@ def get_args():
         help = 'вывести примеры ответов.',
     )
 
+    parser.add_argument(
+        '--timeleft',
+        action='store_true',
+        help = 'вывести оставшееся время лицензии в днях'
+    )
+
     return parser.parse_args()
