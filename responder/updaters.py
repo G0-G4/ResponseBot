@@ -3,6 +3,7 @@ import platform
 import zipfile
 import os
 import re
+import time
 from sys import exit
 import logging
 
@@ -48,9 +49,8 @@ def get_bit_depth():
     else:
         return 'win32'
 
-def update_self():
+def update_self(current_version):
     try:
-        current_version = 'v1.0.2'
         s = requests.Session()
         response = s.get('https://api.github.com/repos/G0-G4/ResponseBot/releases/latest')
         data = response.json()
@@ -65,13 +65,14 @@ def update_self():
                 url = list(filter(lambda x : x['name'] == 'main.exe', data['assets']))[0]['browser_download_url']
                 response = s.get(url)
                 if (response.status_code == 200):
-                    os.rename('main.exe', 'main_old.exe')
+                    os.rename('main.exe', 'main' + str(int(time.time())) + '.exe')
                     with open('main.exe', mode='wb') as file:
                         file.write(response.content)
                     print('обновление завершено, перезапустите программу')
-                    exit()
                 else:
                     print('не удалось произвести обновление')
+                exit()
     except Exception as e:
         logging.error(e)
         print('при обновлении что-то пошло не так')
+        exit()

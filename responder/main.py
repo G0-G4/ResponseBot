@@ -14,7 +14,9 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_license
 
-update_self()
+VERSION = 'v1.0.2'
+
+update_self(VERSION)
 
 FORMATTER = logging.Formatter('| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s')
 LEVEL = logging.INFO
@@ -29,10 +31,18 @@ args = get_args()
 
 logger.debug(args)
 
+if args.version:
+    print(VERSION)
+    exit()
+
 SETTINGS = r'settings\settings.json'
 
 with open (SETTINGS, 'r', encoding='utf-8') as f:
     settings = json.load(f)
+
+if (args.shop == None):
+    print('укажите магазин')
+    exit()
 
 with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
     answers = json.load(f)
@@ -49,7 +59,7 @@ if not check_license(settings['email'], settings['key']):
 
 PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
 CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
-WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer}[args.writer]
+WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 if platform.architecture()[0] == '64bit':
     DRIVER = settings['driver_folder'] + '/chromedriver-win64/chromedriver.exe'
 else:

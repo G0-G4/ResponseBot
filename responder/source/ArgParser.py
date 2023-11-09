@@ -3,7 +3,7 @@ import argparse
 def get_args():
     parser = argparse.ArgumentParser(description='программа для автоматизации отзывов на маркетплейсах')
 
-    shop_select = parser.add_mutually_exclusive_group(required=True)
+    shop_select = parser.add_mutually_exclusive_group()
     shop_select.add_argument(
         '--wildberries', '-wb', 
         action='store_const',
@@ -17,7 +17,7 @@ def get_args():
         const='ozon',
         dest='shop')
 
-    writer_select = parser.add_mutually_exclusive_group(required=True)
+    writer_select = parser.add_mutually_exclusive_group()
     writer_select.add_argument(
         "--csv",
         action='store_const',
@@ -82,6 +82,12 @@ def get_args():
         '--answers',
         action='store_true',
         help = 'вывести примеры ответов.',
+    )
+
+    parser.add_argument(
+        '--version',
+        action='store_true',
+        help = 'показать текущую версию',
     )
 
     return parser.parse_args()
