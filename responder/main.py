@@ -41,6 +41,10 @@ CURRENT = get_current_timestamp()
 with open (SETTINGS, 'r', encoding='utf-8') as f:
     settings = json.load(f)
 
+if args.timeleft:
+    print('осталось дней - ', get_time_left(settings['email'], settings['key'], CURRENT))
+    exit()
+
 if (args.shop == None):
     print('укажите магазин')
     exit()
@@ -50,10 +54,6 @@ with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
 
 if args.answers:
     Bot(None, answers, None, 0, None).example_answers()
-    exit()
-
-if args.timeleft:
-    print('осталось дней - ', get_time_left(settings['email'], settings['key'], CURRENT))
     exit()
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься

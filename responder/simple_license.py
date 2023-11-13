@@ -50,7 +50,7 @@ def check_expiring_license(email: str, license: str, current: int):
         if info_email == email and current <= int(timestamp):
             return True
     except InvalidToken:
-        logging.warning('лицензия или почта не верна')
+        logging.warning('ключ или почта не верна')
     return False
 
 def get_mail_time(email: str, license: str):
@@ -63,7 +63,7 @@ def get_time_left(email: str, license: str, current: int, type: int = DAYS):
         _, timestamp = get_mail_time(email, license)
         return (int(timestamp) - current) / type
     except InvalidToken:
-        logging.warning('лицензия или почта не верна')
+        logging.warning('ключ или почта не верна')
     return 0
 
 if __name__ == '__main__':
