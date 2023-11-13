@@ -12,7 +12,7 @@ from source.Accepter import Accepter
 from source.Writers import *
 from source.ArgParser import get_args
 from updaters import *
-from simple_license import check_license
+from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
 VERSION = 'v1.0.2'
 
@@ -36,6 +36,7 @@ if args.version:
     exit()
 
 SETTINGS = r'settings\settings.json'
+CURRENT = get_current_timestamp()
 
 with open (SETTINGS, 'r', encoding='utf-8') as f:
     settings = json.load(f)
@@ -51,10 +52,14 @@ if args.answers:
     Bot(None, answers, None, 0, None).example_answers()
     exit()
 
-# да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
-if not check_license(settings['email'], settings['key']):
-    print('ключ не действителен')
+if args.timeleft:
+    print('осталось дней - ', get_time_left(settings['email'], settings['key'], CURRENT))
     exit()
+
+# да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
+if DEMO := not check_expiring_license(settings['email'], settings['key'], CURRENT):
+    print('ключ не действителен. Используется демонстрационный режим')
+    # exit()
 
 
 PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
@@ -78,6 +83,7 @@ try:
         Accepter(args.fromstar, set(answers['stop_words'])),
         args.maxanswers,
         WRITER(settings['database']),
+        DEMO
         )
 except WebDriverException as e:
     logger.error(e)

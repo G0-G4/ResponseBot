@@ -73,6 +73,6 @@ def update_self(current_version):
                     print('не удалось произвести обновление')
                 exit()
     except Exception as e:
-        logging.error(e)
+        logging.debug(e)
         print('при обновлении что-то пошло не так')
         exit()

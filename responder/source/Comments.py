@@ -11,6 +11,6 @@ class Comment():
         self.__func_args   = args
         self.__func_kwargs = kwargs
     
-    def commit(self):
+    def commit(self, demo):
         assert(self.answer != None)
-        self.__answer_func(self.answer, *self.__func_args, **self.__func_kwargs)
+        self.__answer_func(self.answer, demo, *self.__func_args, **self.__func_kwargs)
