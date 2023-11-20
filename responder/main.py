@@ -14,7 +14,7 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.0.2'
+VERSION = 'v1.0.3'
 
 update_self(VERSION)
 
