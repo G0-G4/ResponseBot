@@ -7,18 +7,20 @@
 
 ## использование
 ```
-usage: main.exe [-h] [--wildberries | --ozon] [--csv | --sqlite | --void] [--longsleep] [--shortsleep] [--port] [--maxanswers] [--fromstar]
-                [--answers] [--version] [--timeleft]
+usage: main.py [-h] [--wildberries | --ozon] [--csv | --sqlite | --void] [--probabilistic | --fromlist] [--longsleep] [--shortsleep] [--port] [--maxanswers]
+               [--fromstar] [--answers] [--version] [--timeleft]
 
 программа для автоматизации отзывов на маркетплейсах
 
-optional arguments:
+options:
   -h, --help           show this help message and exit
   --wildberries, -wb   режим работы с wildberries
   --ozon, -oz          режим работы с ozon
   --csv                сохранять отзывы и ответы в csv файл
   --sqlite             сохранять отзывы и ответы в db файл. Может быть открыт, например с помощью sqlitebrowser
   --void               не сохранять отзывы и ответы
+  --probabilistic      составление отзыва из частей.
+  --fromlist           выбирает отзывы из списка.
   --longsleep , -s     пауза перед началом обработки страницы. Нужна, чтобы страница успела загрузиться.
   --shortsleep , -ss   пауза между ответами.
   --port , -p          дебаг порт хрома
