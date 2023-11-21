@@ -10,11 +10,12 @@ from source.Bots import *
 from source.Pages import *
 from source.Accepter import Accepter
 from source.Writers import *
+from source.AnswerGenerator import *
 from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.0.3'
+VERSION = 'v1.0.4'
 
 update_self(VERSION)
 
@@ -52,8 +53,13 @@ if (args.shop == None):
 with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
     answers = json.load(f)
 
+PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
+CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
+WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
+GENERATOR = {'probabilistic': ProbabilisticGenerator, 'list': ListGenerator, None: ProbabilisticGenerator}[args.generator]
+
 if args.answers:
-    Bot(None, answers, None, 0, None).example_answers()
+    Bot(None, GENERATOR(answers), None, 0, None).example_answers()
     exit()
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
@@ -61,10 +67,6 @@ if DEMO := not check_expiring_license(settings['email'], settings['key'], CURREN
     print('ключ не действителен. Используется демонстрационный режим')
     # exit()
 
-
-PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
-CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
-WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 if platform.architecture()[0] == '64bit':
     DRIVER = settings['driver_folder'] + '/chromedriver-win64/chromedriver.exe'
 else:
@@ -79,7 +81,7 @@ try:
 
     bot = Bot(
         page,
-        answers,
+        GENERATOR(answers),
         Accepter(args.fromstar, set(answers['stop_words'])),
         args.maxanswers,
         WRITER(settings['database']),
