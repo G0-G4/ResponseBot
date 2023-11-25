@@ -112,4 +112,10 @@ def get_args():
         help = 'вывести оставшееся время лицензии в днях'
     )
 
+    parser.add_argument(
+        '--api',
+        action='store_true',
+        help = 'использовать api для ответов.',
+    )
+
     return parser.parse_args()

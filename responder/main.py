@@ -10,6 +10,7 @@ from source.Bots import *
 from source.Pages import *
 from source.Accepter import Accepter
 from source.Writers import *
+from source.api.WildberriesApi import WildberriesApi
 from source.AnswerGenerator import *
 from source.ArgParser import get_args
 from updaters import *
@@ -53,10 +54,14 @@ if (args.shop == None):
 with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
     answers = json.load(f)
 
+with open (settings[args.shop]['cookies'], 'r', encoding='utf-8') as f:
+    cookies = json.load(f)
+
 PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
 CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 GENERATOR = {'probabilistic': ProbabilisticGenerator, 'list': ListGenerator, None: ProbabilisticGenerator}[args.generator]
+API = {'wildberries': WildberriesApi, 'ozon': None}[args.shop]
 
 if args.answers:
     Bot(None, GENERATOR(answers), None, 0, None).example_answers()
@@ -64,7 +69,7 @@ if args.answers:
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
 if DEMO := not check_expiring_license(settings['email'], settings['key'], CURRENT):
-    print('ключ не действителен. Используется демонстрационный режим')
+    print('ключ не действителен. Используется демонстрационный режим. Ответы не будут отправлены')
     # exit()
 
 if platform.architecture()[0] == '64bit':
@@ -73,14 +78,17 @@ else:
     DRIVER = settings['driver_folder'] + '/chromedriver-win32/chromedriver.exe'
 
 try:
-    page = PAGE(
-        driver_path = DRIVER,
-        port = args.port,
-        longsleep = args.longsleep,
-        shortsleep = args.shortsleep)
+    if not args.api:
+        iterator = PAGE(
+            driver_path = DRIVER,
+            port = args.port,
+            longsleep = args.longsleep,
+            shortsleep = args.shortsleep)
+    else:
+        iterator = API(cookies, args.shortsleep)
 
     bot = Bot(
-        page,
+        iterator,
         GENERATOR(answers),
         Accepter(args.fromstar, set(answers['stop_words'])),
         args.maxanswers,

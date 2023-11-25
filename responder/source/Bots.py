@@ -2,18 +2,18 @@ import random
 import logging
 import time
 
-from source.Pages import Page
 from source.Accepter import Accepter
 from source.Writers import Writer
 from source.Comments import Comment
+from source.CommentsIterator import CommentsIterator
 from source.AnswerGenerator import AnswerGenerator
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('source')
 
 class Bot:
 
-    def __init__(self, page: Page, generator: AnswerGenerator, accepter: Accepter, maxanswers: int, writer : Writer, demo: bool = True):
-        self.page       = page
+    def __init__(self, iterator: CommentsIterator, generator: AnswerGenerator, accepter: Accepter, maxanswers: int, writer : Writer, demo: bool = True):
+        self.iterator   = iterator
         self.maxanswers = maxanswers
         self.count      = 0
         self.accepter   = accepter
@@ -23,7 +23,7 @@ class Bot:
 
     def process(self):
         with self.writer:
-            for comment in self.page.comments():
+            for comment in self.iterator.comments():
                 if not self.accepter.accept(comment):
                     logger.info(f"пропуск комментария: {comment.star} {comment.comment[:30]}")
                     continue # проверить, что он удачно перейдет к следующему комментарию
