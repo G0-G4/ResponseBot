@@ -41,7 +41,7 @@ class WildberriesApi(ShopApi):
             for feedback in feedbacks['data']['feedbacks']:
                 if feedback['answer'] != None:
                     continue
-                logger.info('wb article ', str(feedback['productDetails']['nmId']))
+                logger.info('wb article ' + str(feedback['productDetails']['nmId']))
                 yield Comment(
                     article=feedback['productDetails']['supplierArticle'],
                     star=feedback['productValuation'],

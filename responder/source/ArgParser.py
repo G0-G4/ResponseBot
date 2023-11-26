@@ -118,4 +118,11 @@ def get_args():
         help = 'использовать api для ответов.',
     )
 
+    parser.add_argument(
+        '--cookies',
+        type = str,
+        help = 'путь до cookies',
+        metavar = ''
+    )
+
     return parser.parse_args()
