@@ -54,8 +54,9 @@ if (args.shop == None):
 with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
     answers = json.load(f)
 
-with open (args.cookies, 'r', encoding='utf-8') as f:
-    cookies = json.load(f)
+if args.cookies:
+    with open (args.cookies, 'r', encoding='utf-8') as f:
+        cookies = json.load(f)
 
 PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
 CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
