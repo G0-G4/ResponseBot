@@ -7,8 +7,8 @@
 
 ## использование
 ```
-usage: main.py [-h] [--wildberries | --ozon] [--csv | --sqlite | --void] [--probabilistic | --fromlist] [--longsleep] [--shortsleep] [--port] [--maxanswers]
-               [--fromstar] [--answers] [--version] [--timeleft]
+usage: main.py [-h] [--wildberries | --ozon] [--csv | --sqlite | --void] [--probabilistic | --fromlist] [--longsleep]      
+               [--shortsleep] [--port] [--maxanswers] [--fromstar] [--answers] [--version] [--timeleft] [--api] [--cookies]
 
 программа для автоматизации отзывов на маркетплейсах
 
@@ -29,6 +29,8 @@ options:
   --answers            вывести примеры ответов.
   --version            показать текущую версию
   --timeleft           вывести оставшееся время лицензии в днях
+  --api                использовать api для ответов.
+  --cookies            путь до cookies
 ```
 * Убедиться, что хром не запущен. Запустить хром в дебаг режиме через командную строку `chrome.exe --remote-debugging-port=9222` или с помощью файла startchrome.cmd. Не открывать дополнительных вкладок. Развернуть хром на весь экран.
 * Перейти на страницу с отзывами маркетплейса. Для озона вкладка просмотренные.

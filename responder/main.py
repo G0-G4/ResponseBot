@@ -16,7 +16,7 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.0.4'
+VERSION = 'v1.1.0'
 
 update_self(VERSION)
 
@@ -108,7 +108,7 @@ except WebDriverException as e:
         print('перезапустите программу.')
         exit()
 
-def process(bot):
+def process(bot, api):
     retries = 3
     fails = 0
     proc = True
@@ -124,10 +124,11 @@ def process(bot):
             fails += 1
             logger.error(f'{e=}, {type(e)=}')
             logger.warning('произошла ошибка, пробую обновить страницу и начать заново')
-            bot.page.refresh()
+            if not api:
+                iterator.refresh()
     if fails >= 3:
         logger.warning(f'Произошло больше {retries} ошибок подряд. Программа остановлена.')
     logger.info(time.strftime('%H-%M'))
 
 if __name__ == '__main__':
-    process(bot)
+    process(bot, args.api)
