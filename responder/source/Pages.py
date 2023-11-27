@@ -15,11 +15,12 @@ from selenium.webdriver.chrome.service import Service
 import source.OzConstants as oz
 import source.WbConstants as wb
 from source.Comments import Comment
+from source.CommentsIterator import CommentsIterator
 
 logger = logging.getLogger(__name__)
 
 
-class Page:
+class Page(CommentsIterator):
     
     def __init__(self, driver_path, port="9222", longsleep=5, shortsleep=0.5, wait=20):
         self.port       = port
@@ -53,6 +54,9 @@ class Page:
     def wait_load(self):
         assert(self.title != None)
         self.wait.until(EC.title_is(self.title))
+
+    def comments(self) -> Comment:
+        pass
 
 class WbPage(Page):
 
@@ -153,7 +157,7 @@ class WbPage(Page):
             self.wait.until(EC.element_to_be_clickable(submit)).click()
         time.sleep(self.shortsleep)
     
-    def comments(self):
+    def comments(self) -> Comment:
         not_answered_num = self.get_not_answered_number()
         while not_answered_num != 0:
             stars          = self.get_stars()
@@ -273,7 +277,7 @@ class OzPage(Page):
         time.sleep(self.shortsleep)
         self.close_input()
 
-    def comments(self):
+    def comments(self) -> Comment:
         need_load_more = True
         while need_load_more:
             need_load_more = self.load_more()
