@@ -1,27 +1,23 @@
+import datetime
 import json
 import logging
-import datetime
 import time
-
-import requests
 
 from source.api.ShopApi import ShopApi
 from source.Comments import Comment
 
 logger = logging.getLogger('source')
 
+
 class WildberriesApi(ShopApi):
 
     def __init__(self, cookies, sleep, days=5):
+        super().__init__(cookies, sleep)
         self.end_time = time.time() - days * 24 * 60 * 60
         self.days = days
         self.get_answers_url = 'https://seller-services.wildberries.ru/ns/proxy/feedbacks-questions-suppliers-proxy/api/v1/feedbacks?isAnswered=false&metaDataKeyMustNot=norating&order=dateDesc&skip=0&take=100'
         self.get_archive_url = 'https://seller-services.wildberries.ru/ns/proxy/feedbacks-questions-suppliers-proxy/api/v1/feedbacks?isAnswered=true&metaDataKeyMustNot=norating&nmId=&order=dateDesc&skip=0&take=100'
         self.answer_url = 'https://seller-services.wildberries.ru/ns/proxy/feedbacks-questions-suppliers-proxy/api/v1/feedbacks'
-        self.session = requests.Session()
-        self.sleep = sleep
-        for cookie in cookies:
-            self.session.cookies.set(cookie['name'], cookie['value'])
 
     def comments(self) -> Comment:
         for url in [self.get_answers_url, self.get_archive_url]:
@@ -41,13 +37,15 @@ class WildberriesApi(ShopApi):
             for feedback in feedbacks['data']['feedbacks']:
                 if feedback['answer'] != None:
                     continue
-                logger.info('wb article ' + str(feedback['productDetails']['nmId']))
+                logger.info('wb article ' +
+                            str(feedback['productDetails']['nmId']))
                 yield Comment(
                     article=feedback['productDetails']['supplierArticle'],
                     star=feedback['productValuation'],
                     comment=feedback['text'],
                     answer=None,
-                    date=int(datetime.datetime.strptime(feedback['createdDate'], "%Y-%m-%dT%H:%M:%S%z").timestamp()), # convert to timestamp,
+                    date=int(datetime.datetime.strptime(
+                        feedback['createdDate'], "%Y-%m-%dT%H:%M:%S%z").timestamp()),
                     name=feedback['productDetails']['productName'],
                     shop='wildberries',
                     answer_func=self.__answer,
@@ -66,7 +64,7 @@ class WildberriesApi(ShopApi):
         })
         if demo:
             return
-        response = self.session.patch(self.answer_url, data=payload).json() # TODO при ошибках кидать исклчение, чтобы бот перезапустил
+        response = self.session.patch(self.answer_url, data=payload).json()
         logger.info(response)
         if response['error'] == True:
             raise Exception(response['errorText'])

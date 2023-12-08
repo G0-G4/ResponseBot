@@ -11,6 +11,7 @@ from source.Pages import *
 from source.Accepter import Accepter
 from source.Writers import *
 from source.api.WildberriesApi import WildberriesApi
+from source.api.OzonApi import OzonApi
 from source.AnswerGenerator import *
 from source.ArgParser import get_args
 from updaters import *
@@ -62,7 +63,7 @@ PAGE = {'wildberries': WbPage, 'ozon': OzPage}[args.shop]
 CONSTANTS = {'wildberries': wb, 'ozon': oz}[args.shop]
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 GENERATOR = {'probabilistic': ProbabilisticGenerator, 'list': ListGenerator, None: ProbabilisticGenerator}[args.generator]
-API = {'wildberries': WildberriesApi, 'ozon': None}[args.shop]
+API = {'wildberries': WildberriesApi, 'ozon': OzonApi}[args.shop]
 
 if args.answers:
     Bot(None, GENERATOR(answers), None, 0, None).example_answers()
@@ -122,7 +123,7 @@ def process(bot, api):
             exit()
         except Exception as e:
             fails += 1
-            logger.error(f'{e=}, {type(e)=}')
+            logger.exception(e)
             logger.warning('произошла ошибка, пробую обновить страницу и начать заново')
             if not api:
                 iterator.refresh()
