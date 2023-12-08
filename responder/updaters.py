@@ -56,7 +56,7 @@ def update_self(current_version):
         data = response.json()
         if current_version != data['tag_name']:
             print('есть более новая версия.', data['tag_name'], 'текущая -', current_version)
-            print('Информация о новой версии:')
+            print('Информация о новой версии:') #TODO сохранять сообщение в файл
             print(data['body'])
             print('Загрузить обновление?')
             ans = input('введите да/нет >> ')
