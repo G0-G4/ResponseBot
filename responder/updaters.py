@@ -68,6 +68,8 @@ def update_self(current_version):
                     os.rename('main.exe', 'main' + str(int(time.time())) + '.exe')
                     with open('main.exe', mode='wb') as file:
                         file.write(response.content)
+                    with open('update' + str(int(time.time())) + '.txt', mode='w', encoding='utf-8') as file:
+                        file.write(data['body'])
                     print('обновление завершено, перезапустите программу')
                 else:
                     print('не удалось произвести обновление')
