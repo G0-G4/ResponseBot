@@ -22,11 +22,12 @@ class Bot:
         self.demo       = demo
 
     def process(self):
+        self.count = 0
         with self.writer:
             for comment in self.iterator.comments():
                 if not self.accepter.accept(comment):
                     logger.info(f"пропуск комментария: {comment.star} {comment.comment[:30]}")
-                    continue # проверить, что он удачно перейдет к следующему комментарию
+                    continue
                 comment.answer = self.generator.generate_answer(comment.star, comment.comment)
                 self.answer_with_retry(comment, 3)
                 logger.info(self.count)

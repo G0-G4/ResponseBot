@@ -11,8 +11,8 @@ logger = logging.getLogger('source')
 
 class WildberriesApi(ShopApi):
 
-    def __init__(self, cookies, sleep, days=5):
-        super().__init__(cookies, sleep)
+    def __init__(self, cookies, args, days=5):
+        super().__init__(cookies, args)
         self.end_time = time.time() - days * 24 * 60 * 60
         self.days = days
         self.get_answers_url = 'https://seller-services.wildberries.ru/ns/proxy/feedbacks-questions-suppliers-proxy/api/v1/feedbacks?isAnswered=false&metaDataKeyMustNot=norating&order=dateDesc&skip=0&take=100'

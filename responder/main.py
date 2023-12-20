@@ -1,8 +1,11 @@
 import json
 import time
+import datetime
 import time
 import logging
 import platform
+import schedule
+import os
 from selenium.common.exceptions import WebDriverException
 from sys import exit
 
@@ -19,6 +22,9 @@ from simple_license import check_expiring_license, get_current_timestamp, get_ti
 
 VERSION = 'v1.1.0'
 
+if not os.path.exists('logs'):
+    os.mkdir('logs')
+
 update_self(VERSION)
 
 FORMATTER = logging.Formatter('| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s')
@@ -26,9 +32,13 @@ LEVEL = logging.INFO
 logger = logging.getLogger('source')
 logger.setLevel(LEVEL)
 ch = logging.StreamHandler()
+file = logging.FileHandler('logs/' + datetime.now().strftime('%Y%m%d-%H-%M-%S') + '.log', encoding='utf-8')
 ch.setLevel(LEVEL)
 ch.setFormatter(FORMATTER)
+file.setLevel(LEVEL)
+file.setFormatter(FORMATTER)
 logger.addHandler(ch)
+logger.addHandler(file)
 
 args = get_args()
 
@@ -49,7 +59,7 @@ if args.timeleft:
     exit()
 
 if (args.shop == None):
-    print('укажите магазин')
+    logger.warning('укажите магазин')
     exit()
 
 with open (settings[args.shop]['answers'], 'r', encoding='utf-8') as f:
@@ -71,7 +81,7 @@ if args.answers:
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
 if DEMO := not check_expiring_license(settings['email'], settings['key'], CURRENT):
-    print('ключ не действителен. Используется демонстрационный режим. Ответы не будут отправлены')
+    logger.warning('ключ не действителен. Используется демонстрационный режим. Ответы не будут отправлены')
     # exit()
 
 if platform.architecture()[0] == '64bit':
@@ -87,7 +97,7 @@ try:
             longsleep = args.longsleep,
             shortsleep = args.shortsleep)
     else:
-        iterator = API(cookies, args.shortsleep)
+        iterator = API(cookies, args)
 
     bot = Bot(
         iterator,
@@ -109,13 +119,20 @@ except WebDriverException as e:
         print('перезапустите программу.')
         exit()
 
+minutes = args.everyminutes
+end = 0
+if minutes:
+    end = time.time() - 2 * minutes * 60
 def process(bot, api):
-    retries = 3
+    global end
+    if minutes and time.time() - end < minutes * 60:
+        logger.info('прошло не достаточное количество времени')
+        return
+    retries = 2
     fails = 0
     proc = True
     while proc and fails < retries:
-        logger.info('начало')
-        logger.info(time.strftime('%H-%M'))
+        logger.info('начало ' + time.strftime('%H-%M'))
         try:
             proc = bot.process()
             fails = 0
@@ -127,9 +144,15 @@ def process(bot, api):
             logger.warning('произошла ошибка, пробую обновить страницу и начать заново')
             if not api:
                 iterator.refresh()
-    if fails >= 3:
+    if fails >= retries:
         logger.warning(f'Произошло больше {retries} ошибок подряд. Программа остановлена.')
-    logger.info(time.strftime('%H-%M'))
+    logger.info('конец' + time.strftime('%H-%M'))
+    end = time.time()
 
 if __name__ == '__main__':
     process(bot, args.api)
+    if minutes:
+        schedule.every(minutes).minutes.do(process, bot, args.api)
+        while True:
+            schedule.run_pending()
+            time.sleep(1)

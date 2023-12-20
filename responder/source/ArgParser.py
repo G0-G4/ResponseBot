@@ -119,9 +119,23 @@ def get_args():
     )
 
     parser.add_argument(
+        '--companyid',
+        type = str,
+        help = 'id компании ozon',
+        metavar = ''
+    )
+
+    parser.add_argument(
         '--cookies',
         type = str,
         help = 'путь до cookies',
+        metavar = ''
+    )
+
+    parser.add_argument(
+        '--everyminutes',
+        type = float,
+        help = 'пауза между запусками в минутах',
         metavar = ''
     )
 
