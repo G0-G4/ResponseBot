@@ -54,6 +54,9 @@ class OzonApi (ShopApi):
     def iterate_comments(self, params):
         hasnext = True
         feedbacks = self.session.post(self.url, data=json.dumps(
+            params), headers=self.headers)
+        logger.info(feedbacks)
+        feedbacks = self.session.post(self.url, data=json.dumps(
             params), headers=self.headers).json()
         logger.debug(str(feedbacks))
         while hasnext:
