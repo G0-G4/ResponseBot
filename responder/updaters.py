@@ -65,10 +65,10 @@ def update_self(current_version):
                 url = list(filter(lambda x : x['name'] == 'main.exe', data['assets']))[0]['browser_download_url']
                 response = s.get(url)
                 if (response.status_code == 200):
-                    os.rename('main.exe', 'main' + str(int(time.time())) + '.exe')
+                    os.rename('main.exe', 'main' + current_version + '_' + str(int(time.time())) + '.exe')
                     with open('main.exe', mode='wb') as file:
                         file.write(response.content)
-                    with open('update' + str(int(time.time())) + '.txt', mode='w', encoding='utf-8') as file:
+                    with open('update' + data['tag_name'] + '.txt', mode='w', encoding='utf-8') as file:
                         file.write(data['body'])
                     print('обновление завершено, перезапустите программу')
                 else:
