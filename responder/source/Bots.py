@@ -28,28 +28,30 @@ class Bot:
                 if not self.accepter.accept(comment):
                     logger.info(f"пропуск комментария: {comment.star} {comment.comment[:30]}")
                     continue
-                comment.answer = self.generator.generate_answer(comment.star, comment.comment)
-                self.answer_with_retry(comment, 3)
+                comment.answer = self.generator.generate_answer(comment.star, comment)
+                logger.info('отзыв:\n' + str(comment))
+                if not self.demo:
+                    self.answer_with_retry(comment, 3)
+                else:
+                    logger.warning('Демо режим. Ответ не отправлен')
                 logger.info(self.count)
+                self.writer.write(comment)
                 if self.count >= self.maxanswers:
                     break
                 self.count += 1
             self.count = 0
-            logger.info("СТОП")
 
     def answer_with_retry(self, comment: Comment, n: int):
         for i in range(n):
             try:
-                comment.commit(self.demo)
-                self.writer.write(comment)
-                return
+                comment.commit()
+                return True
             except Exception as e:
-                logger.debug(type(e))
                 logger.error(e)
                 logger.info(f'пробую ответить еще раз на отзыв {comment.comment[:30]}')
                 time.sleep(1)
-        logger.info(f'не удалось ответить на отзыв {comment.comment[:30]}')
-        raise Exception('не удалось ответить на отзыв')
+        logger.info(f'не удалось ответить на отзыв: "{comment.comment[:30]}..."')
+        raise RuntimeError('не удалось ответить на отзыв')
     
     def example_answers(self):
         logger.info('example answers')

@@ -57,11 +57,10 @@ def get_args():
     )
 
     parser.add_argument(
-        '--longsleep', '-s',
-        default=5,
-        metavar='',
-        type=float,
-        help='пауза перед началом обработки страницы. Нужна, чтобы страница успела загрузиться.')
+        "--file",
+        type=str,
+        help='файл для генерации ответов'
+    )
 
     parser.add_argument(
         '--shortsleep', '-ss',
@@ -69,14 +68,6 @@ def get_args():
         metavar = '',
         type = float,
         help = 'пауза между ответами.')
-
-    parser.add_argument(
-        '--port', '-p',
-        type = str,
-        help = 'дебаг порт хрома',
-        default = '9222',
-        metavar = ''
-    )
 
     parser.add_argument(
         '--maxanswers', '-ma',
@@ -133,9 +124,23 @@ def get_args():
     )
 
     parser.add_argument(
+        '--apikey',
+        type = str,
+        help = 'api токен',
+        metavar = ''
+    )
+
+    parser.add_argument(
         '--everyminutes',
         type = float,
         help = 'пауза между запусками в минутах',
+        metavar = ''
+    )
+
+    parser.add_argument(
+        '--brand',
+        type = str,
+        help = 'название бренда для подстановки в $brand$',
         metavar = ''
     )
 

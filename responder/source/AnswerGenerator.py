@@ -1,20 +1,48 @@
 import random
 import json
 
+from source.NameParser import NameParser
+from source.Comments import Comment
+
+NAME = '$name$'
+BRAND = '$brand$'
+
 class AnswerGenerator:
 
-    def __init__(self, answers: dict):
+    def __init__(self, answers: dict, substitutions: dict):
         self.answers = answers
+        self.name_parser = NameParser()
+        self.substitutions = substitutions
 
-    def generate_answer(self, star, comment) -> str:
+    def generate_answer(self, star, comment: Comment) -> str:
         ...
+
+    def substitute(self, name, answer):
+        if self.substitutions[BRAND]:
+            answer = answer.replace(BRAND, self.substitutions[BRAND])
+        if name:
+            answer = answer.replace(NAME, name)
+        return answer
+    
+    def check_answer(self, answer):
+        if NAME in answer or BRAND in answer:
+            raise RuntimeError('в ответе осталось $name$ или $brand$: "' + answer + '"')
+        return answer
 
 class ProbabilisticGenerator(AnswerGenerator):
 
-    def __init__(self, path: str):
-        super().__init__(path)
+    def __init__(self, answers: dict, substitutions: dict):
+        super().__init__(answers, substitutions)
 
-    def generate_answer(self, star, comment) -> str:
+    def generate_answer(self, star, comment: Comment) -> str:
+        name = self.name_parser.get_name(comment.client_name)
+        comment = comment.comment
+        answer = self.__random_template(star, comment)
+        while not name and NAME in answer:
+            answer = self.__random_template(star, comment)
+        return self.check_answer(self.substitute(name, answer))
+    
+    def __random_template(self, star, comment: str):
         comment = comment and not comment.isspace()
         prob = 0.3
         answer = random.choice(self.answers['greetings'])
@@ -48,9 +76,13 @@ class ProbabilisticGenerator(AnswerGenerator):
     
 class ListGenerator(AnswerGenerator):
 
-    def __init__(self, path: str):
-        super().__init__(path)
-        self.answers = self.answers['answers']
+    def __init__(self, answers: dict, substitutions: dict):
+        super().__init__(answers, substitutions)
+        self.templates = self.answers['answers']
+        self.answers = list(filter(lambda answer: NAME not in answer, self.answers['answers']))
 
-    def generate_answer(self, star, comment) -> str:
-        return random.choice(self.answers)
+    def generate_answer(self, star, comment: Comment) -> str:
+        name = self.name_parser.get_name(comment.client_name)
+        if name:
+            return self.check_answer(self.substitute(name, random.choice(self.templates)))
+        return self.check_answer(self.substitute(name, random.choice(self.answers)))

@@ -2,17 +2,21 @@ import datetime
 import json
 import time
 import logging
+import requests
 
-from source.api.ShopApi import ShopApi
 from source.Comments import Comment
+from source.CommentsIterator import CommentsIterator
 
 logger = logging.getLogger('source')
 
 
-class OzonApi (ShopApi):
+class OzonApi (CommentsIterator):
 
-    def __init__(self, cookies, args) -> None:
-        super().__init__(cookies, args)
+    def __init__(self, args) -> None:
+        self.sleep = args.shortsleep
+        self.session = requests.Session()
+        for cookie in args.cookies:
+            self.session.cookies.set(cookie['name'], cookie['value'])
         self.url = 'https://seller.ozon.ru/api/v3/review/list'
         self.answer_url = 'https://seller.ozon.ru/api/review/comment/create'
         self.comment_answers_url = 'https://seller.ozon.ru/api/review/comment/list'
@@ -56,22 +60,22 @@ class OzonApi (ShopApi):
         feedbacks = self.session.post(self.url, data=json.dumps(
             params), headers=self.headers)
         logger.info(feedbacks)
-        feedbacks = self.session.post(self.url, data=json.dumps(
-            params), headers=self.headers).json()
+        feedbacks = feedbacks.json()
         logger.debug(str(feedbacks))
         while hasnext:
             for feedback in feedbacks['result']:
                 yield Comment(
                     article=feedback['product']['offer_id'],
                     star=feedback['rating'],
-                    comment='Достоинства: ' + feedback['text']['positive'] +
-                    ' Недостатки: ' + feedback['text']['negative'] +
-                    ' Комментарий: ' + feedback['text']['comment'],
+                    comment= feedback['text']['positive'] +
+                    ' ' + feedback['text']['negative'] +
+                    ' ' + feedback['text']['comment'],
                     answer=None,
                     date=int(datetime.datetime.strptime(
                         feedback['published_at'], '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()),
                     name=feedback['product']['title'],
                     shop='ozon',
+                    client_name=feedback['author_name'],
                     answer_func=self.__answer,
                     **{'uuid': feedback['uuid']}
                 )
@@ -94,7 +98,7 @@ class OzonApi (ShopApi):
         logger.info(res.text)
         return res.json()
 
-    def __answer(self, answer, demo, uuid):
+    def __answer(self, answer, uuid):
         payload = json.dumps({
             'company_id': self.company_id,
             'company_type': 'seller',
@@ -102,8 +106,6 @@ class OzonApi (ShopApi):
             'review_uuid': uuid,
             'text': answer
         })
-        if demo:  # TODO перенести в Comment
-            return
         response = self.session.post(
             self.answer_url, data=payload, headers=self.headers).text
         commited_answers = self.get_answers(uuid)
