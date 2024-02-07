@@ -6,6 +6,8 @@ class NameParser:
         self.morph = pymorphy2.MorphAnalyzer(path='dicts')
 
     def get_name(self, name) -> str:
+        if name is None or name.isspace() or name == '':
+            return ''
         name = name.split()[0]
         for res in self.morph.parse(name):
             if 'Name' in res.tag:
