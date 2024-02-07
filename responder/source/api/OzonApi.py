@@ -3,6 +3,7 @@ import json
 import time
 import logging
 import requests
+import browser_cookie3
 
 from source.Comments import Comment
 from source.CommentsIterator import CommentsIterator
@@ -15,8 +16,7 @@ class OzonApi (CommentsIterator):
     def __init__(self, args) -> None:
         self.sleep = args.shortsleep
         self.session = requests.Session()
-        for cookie in args.cookies:
-            self.session.cookies.set(cookie['name'], cookie['value'])
+        self.__load_cookies(args)
         self.url = 'https://seller.ozon.ru/api/v3/review/list'
         self.answer_url = 'https://seller.ozon.ru/api/review/comment/create'
         self.comment_answers_url = 'https://seller.ozon.ru/api/review/comment/list'
@@ -48,6 +48,14 @@ class OzonApi (CommentsIterator):
             'x-o3-language': 'ru',
             'x-o3-page-type': 'review'
         }
+
+    def __load_cookies(self, args):
+        if not args.cookies:
+            self.cookies = browser_cookie3.chrome(domain_name='.ozon.ru')
+            self.session.cookies = self.cookies
+        else:
+            for cookie in args.cookies:
+                self.session.cookies.set(cookie['name'], cookie['value'])
 
     def comments(self) -> Comment:
         params = self.load_more_params.copy()

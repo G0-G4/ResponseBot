@@ -65,8 +65,7 @@ if (args.shop == 'wildberries' and not args.apikey):
 
 if (args.shop == 'ozon'):
     if (not args.cookies):
-        logger.warning('укажите путь до файла cookies через --cookies')
-        exit()
+        logger.warning('файл cookies не указан через параметр --cookies. Закройте chrome, чтобы было возможно прочитать стандартный файл.')
     if (not args.companyid):
         logger.warning('укажите id компании через --companyid')
         exit()
