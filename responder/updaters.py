@@ -28,14 +28,12 @@ def update_self(current_version):
                         file.write(response.content)
                     with open('update' + data['tag_name'] + '.txt', mode='w', encoding='utf-8') as file:
                         file.write(data['body'])
-                    print('обновление завершено, перезапустите программу')
+                    logging.warning('обновление завершено, перезапустите программу')
                 else:
-                    print('не удалось произвести обновление')
-                exit()
+                    logging.warning('не удалось произвести обновление')
     except Exception as e:
-        logging.debug(e)
-        print('при обновлении что-то пошло не так')
-        exit()
+        logging.error(e)
+        logging.warning('не удалось произвести обновление')
 
 def need_update(curr, new): 
     curr = curr.split('.')
