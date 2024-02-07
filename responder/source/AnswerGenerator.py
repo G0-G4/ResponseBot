@@ -1,5 +1,5 @@
 import random
-import json
+import spintax
 
 from source.NameParser import NameParser
 from source.Comments import Comment
@@ -22,7 +22,7 @@ class AnswerGenerator:
             answer = answer.replace(BRAND, self.substitutions[BRAND])
         if name:
             answer = answer.replace(NAME, name)
-        return answer
+        return spintax.spin(answer)
     
     def check_answer(self, answer):
         if NAME in answer or BRAND in answer:
