@@ -14,6 +14,7 @@ class WildberriesApi(CommentsIterator):
 
     def __init__(self, args, days=5):
         base = 'https://feedbacks-api.wb.ru'
+        # base = 'https://feedbacks-api-sandbox.wb.ru'
         self.sleep = args.shortsleep
         self.session = requests.Session()
         self.end_time = time.time() - days * 24 * 60 * 60
@@ -27,9 +28,10 @@ class WildberriesApi(CommentsIterator):
         }
 
     def comments(self) -> Comment:
-        for comment in self.iterate_comments(self.get_answers_url):
-            yield comment
-            time.sleep(self.sleep)
+        for url in [self.get_answers_url, self.get_archive_url]:
+            for comment in self.iterate_comments(url):
+                yield comment
+                time.sleep(self.sleep)
 
     def iterate_comments(self, url) -> Comment:
         feedbacks = self.session.get(url, headers=self.headers)
