@@ -6,7 +6,6 @@ import logging
 import platform
 import schedule
 import os
-from selenium.common.exceptions import WebDriverException
 from sys import exit
 
 from source.Bots import *
