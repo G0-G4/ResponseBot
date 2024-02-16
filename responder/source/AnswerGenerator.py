@@ -1,8 +1,11 @@
 import random
 import spintax
+import logging
 
 from source.NameParser import NameParser
 from source.Comments import Comment
+
+logger = logging.getLogger('source')
 
 NAME = '$name$'
 BRAND = '$brand$'
@@ -39,6 +42,7 @@ class ProbabilisticGenerator(AnswerGenerator):
         comment = comment.comment
         answer = self.__random_template(star, comment)
         while not name and NAME in answer:
+            logger.warning('regenerating answer because name was not found and $name$ remained in answer')
             answer = self.__random_template(star, comment)
         return self.check_answer(self.substitute(name, answer))
     
