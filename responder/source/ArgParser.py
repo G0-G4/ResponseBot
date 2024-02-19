@@ -16,6 +16,12 @@ def get_args():
         help='режим работы с ozon',
         const='ozon',
         dest='shop')
+    shop_select.add_argument(
+        '--avito', '-av',
+        action='store_const',
+        help='режим работы с ozon',
+        const='avito',
+        dest='shop')
 
     writer_select = parser.add_mutually_exclusive_group()
     writer_select.add_argument(
