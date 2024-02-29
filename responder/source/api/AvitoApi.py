@@ -30,7 +30,7 @@ class AvitoApi(CommentsIterator):
         self.company_id = args.companyid
         self.api_key = args.apikey
         self.token = self.get_access_token(self.company_id, self.api_key)
-        self.headers = {'Authorization': f'Bearer {self.token}'}
+        self.headers = {'Authorization': f'Bearer {self.token}', 'Content-type': 'application/json'}
 
     def get_access_token(self, client_id, secret):
         data = f'grant_type=client_credentials&client_id={client_id}&client_secret={secret}'
@@ -44,9 +44,10 @@ class AvitoApi(CommentsIterator):
         hasNext = feedbacks['total'] > 0
         while hasNext:
             for feedback in feedbacks['reviews']:
-                if 'answer' in feedback:
-                    logger.info('skipping because answer is not null ' + str(feedback))
-                    # continue
+                logger.debug(str(feedback))
+                if 'answer' in feedback or not feedback['canAnswer']:
+                    logger.info('skipping because answer is not null or canAnswer is false\n' + str(feedback))
+                    continue
                 yield Comment(
                         article=feedback['item']['id'],
                         star=feedback['score'],
@@ -68,7 +69,7 @@ class AvitoApi(CommentsIterator):
     def get_feedbacks(self, offset):
         feedbacks = self.session.get(self.url + str(offset), headers=self.headers)
         logger.info(feedbacks)
-        logger.info(feedbacks.text)
+        logger.debug(feedbacks.text)
         return feedbacks
             
     @check_auth
@@ -77,6 +78,7 @@ class AvitoApi(CommentsIterator):
             'message': message,
             'reviewId': reviewId
         })
-        # response = self.session.post(self.answer_url, data=payload, headers=self.headers)
-        # if response.status_code != 200:
-        #     raise Exception(response.text)
+        response = self.session.post(self.answer_url, data=payload, headers=self.headers)
+        if response.status_code != 200:
+            raise Exception(response.text)
+        return response
