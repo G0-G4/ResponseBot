@@ -19,7 +19,7 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.2.1'
+VERSION = 'v1.3.0'
 
 args = get_args()
 if args.version:
