@@ -14,6 +14,7 @@ from source.Writers import *
 from source.api.WildberriesApi import WildberriesApi
 from source.api.OzonApi import OzonApi
 from source.api.AvitoApi import AvitoApi
+from source.api.AvitoChat import AvitoChat
 from source.AnswerGenerator import *
 from source.ArgParser import get_args
 from updaters import *
@@ -84,7 +85,7 @@ if args.cookies:
 
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 GENERATOR = {'probabilistic': ProbabilisticGenerator, 'list': ListGenerator, None: ProbabilisticGenerator}[args.generator]
-API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi}[args.shop]
+API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi, 'avitochat': AvitoChat}[args.shop]
 
 if args.answers:
     Bot(None, GENERATOR(answers), None, 0, None).example_answers()
