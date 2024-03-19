@@ -19,8 +19,14 @@ def get_args():
     shop_select.add_argument(
         '--avito', '-av',
         action='store_const',
-        help='режим работы с ozon',
+        help='режим работы с avito',
         const='avito',
+        dest='shop')
+    shop_select.add_argument(
+        '--avitochat', '-avc',
+        action='store_const',
+        help='режим работы с чатами авито',
+        const='avitochat',
         dest='shop')
 
     writer_select = parser.add_mutually_exclusive_group()
@@ -147,6 +153,20 @@ def get_args():
         '--brand',
         type = str,
         help = 'название бренда для подстановки в $brand$',
+        metavar = ''
+    )
+
+    parser.add_argument(
+        '--new',
+        type = float,
+        help = 'сообщения с момента получения которых прошло меньше часов не будут обрабатываться. Только для чатов авито',
+        metavar = ''
+    )
+
+    parser.add_argument(
+        '--old',
+        type = float,
+        help = 'сообщения с момента получения которых прошло больше часов не будут обрабатываться. Только для чатов авито',
         metavar = ''
     )
 

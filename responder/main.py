@@ -14,12 +14,13 @@ from source.Writers import *
 from source.api.WildberriesApi import WildberriesApi
 from source.api.OzonApi import OzonApi
 from source.api.AvitoApi import AvitoApi
+from source.api.AvitoChat import AvitoChat
 from source.AnswerGenerator import *
 from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.3.0'
+VERSION = 'v1.4.0'
 
 args = get_args()
 if args.version:
@@ -84,7 +85,7 @@ if args.cookies:
 
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 GENERATOR = {'probabilistic': ProbabilisticGenerator, 'list': ListGenerator, None: ProbabilisticGenerator}[args.generator]
-API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi}[args.shop]
+API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi, 'avitochat': AvitoChat}[args.shop]
 
 if args.answers:
     Bot(None, GENERATOR(answers), None, 0, None).example_answers()
