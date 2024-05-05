@@ -60,6 +60,7 @@ class WildberriesApi(CommentsIterator):
                     name=feedback['productDetails']['productName'],
                     shop='wildberries',
                     client_name=feedback['userName'],
+                    status = 'normal',
                     answer_func=self.__answer,
                     **{'id': feedback['id']}
                 )

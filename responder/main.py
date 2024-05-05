@@ -20,7 +20,7 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.4.0'
+VERSION = 'v1.4.1'
 
 args = get_args()
 if args.version:
@@ -99,7 +99,7 @@ iterator = API(args)
 bot = Bot(
     iterator,
     GENERATOR(answers, {BRAND: args.brand}),
-    Accepter(args.fromstar, set(answers['stop_words'])),
+    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled),
     args.maxanswers,
     WRITER(settings['database']),
     DEMO

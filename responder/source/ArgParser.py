@@ -170,4 +170,10 @@ def get_args():
         metavar = ''
     )
 
+    parser.add_argument(
+        '--skipcanceled',
+        action='store_true',
+        help='не отвечать на отмененные отзывы из озона'
+    )
+
     return parser.parse_args()

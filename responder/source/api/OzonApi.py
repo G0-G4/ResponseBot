@@ -84,6 +84,7 @@ class OzonApi (CommentsIterator):
                     name=feedback['product']['title'],
                     shop='ozon',
                     client_name=feedback['author_name'],
+                    status = 'canceled' if feedback['orderDeliveryType'] == 'REVIEW_ORDER_DELIVERY_CANCELED' else 'normal',
                     answer_func=self.__answer,
                     **{'uuid': feedback['uuid']}
                 )

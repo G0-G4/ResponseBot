@@ -75,6 +75,7 @@ class AvitoChat(CommentsIterator):
                     name=None,
                     shop='avitochat',
                     client_name=chat['users'][0]['name'],
+                    status = 'normal',
                     answer_func=self.__answer,
                     **{'chat_id': chat['id']}
                 )

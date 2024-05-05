@@ -16,8 +16,22 @@ class AnswerGeneratorTest(unittest.TestCase):
         self.assertRaises(RuntimeError, generator.check_answer, 'hello from $brand$')
 
     def test_list_generator(self):
-        generator = ListGenerator({'answers': ['answer', '$name$', '$brand$', '$brand$, $name$']}, dict())
-        self.assertEqual(['answer', '$brand$'],generator.answers)
+        generator = ListGenerator({"normal": {
+        "5": [
+            "answer for 5",
+        ],
+        "4": [
+            "answer for 4",
+        ]},
+        "canceled" : {
+            "5": ["answer for 5 canceled"]}}, dict())
+        comment = Comment(None, 4, '', None, None, None, None, None, None, None, None)
+        comment.status = 'normal'
+        self.assertEqual('answer for 4', generator.generate_answer(comment))
+        comment.star = 5
+        self.assertEqual('answer for 5', generator.generate_answer(comment))
+        comment.status = 'canceled'
+        self.assertEqual('answer for 5 canceled', generator.generate_answer(comment))
 
 
 if __name__ == '__main__':

@@ -28,7 +28,7 @@ class Bot:
                 if not self.accepter.accept(comment):
                     logger.info(f"пропуск комментария: {comment.star} {comment.comment[:30]}")
                     continue
-                comment.answer = self.generator.generate_answer(comment.star, comment)
+                comment.answer = self.generator.generate_answer(comment)
                 logger.info('отзыв:\n' + str(comment))
                 if not self.demo:
                     self.answer_with_retry(comment, 3)

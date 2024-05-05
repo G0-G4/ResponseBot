@@ -17,11 +17,16 @@ class AnswerGenerator:
         self.name_parser = NameParser()
         self.substitutions = substitutions
 
-    def generate_answer(self, star, comment: Comment) -> str:
-        ...
+    def generate_answer(self, comment: Comment) -> str:
+        name = self.name_parser.get_name(comment.client_name)
+        answer = self.get_answer(comment)
+        while not name and NAME in answer:
+            logger.warning('regenerating answer because name was not found and $name$ remained in answer')
+            answer = self.get_answer(comment)
+        return self.check_answer(self.substitute(name, answer))
 
     def substitute(self, name, answer):
-        if self.substitutions[BRAND]:
+        if BRAND in self.substitutions and self.substitutions[BRAND]:
             answer = answer.replace(BRAND, self.substitutions[BRAND])
         if name:
             answer = answer.replace(NAME, name)
@@ -31,22 +36,18 @@ class AnswerGenerator:
         if NAME in answer or BRAND in answer:
             raise RuntimeError('в ответе осталось $name$ или $brand$: "' + answer + '"')
         return answer
+    
+    def get_answer(self, comment: Comment):
+        ...
 
 class ProbabilisticGenerator(AnswerGenerator):
 
     def __init__(self, answers: dict, substitutions: dict):
         super().__init__(answers, substitutions)
-
-    def generate_answer(self, star, comment: Comment) -> str:
-        name = self.name_parser.get_name(comment.client_name)
-        comment = comment.comment
-        answer = self.__random_template(star, comment)
-        while not name and NAME in answer:
-            logger.warning('regenerating answer because name was not found and $name$ remained in answer')
-            answer = self.__random_template(star, comment)
-        return self.check_answer(self.substitute(name, answer))
     
-    def __random_template(self, star, comment: str):
+    def get_answer(self, comment: Comment):
+        star = comment.star
+        comment = comment.comment
         comment = comment and not comment.isspace()
         prob = 0.3
         answer = random.choice(self.answers['greetings'])
@@ -82,11 +83,6 @@ class ListGenerator(AnswerGenerator):
 
     def __init__(self, answers: dict, substitutions: dict):
         super().__init__(answers, substitutions)
-        self.templates = self.answers['answers']
-        self.answers = list(filter(lambda answer: NAME not in answer, self.answers['answers']))
 
-    def generate_answer(self, star, comment: Comment) -> str:
-        name = self.name_parser.get_name(comment.client_name)
-        if name:
-            return self.check_answer(self.substitute(name, random.choice(self.templates)))
-        return self.check_answer(self.substitute(name, random.choice(self.answers)))
+    def get_answer(self, comment: Comment):
+        return random.choice(self.answers[comment.status][str(comment.star)])

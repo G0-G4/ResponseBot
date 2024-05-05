@@ -57,6 +57,7 @@ class AvitoApi(CommentsIterator):
                         name=feedback['item']['title'],
                         shop='avito',
                         client_name=feedback['sender']['name'],
+                        status = 'normal',
                         answer_func=self.__answer,
                         **{'reviewId': feedback['id']}
                     )
