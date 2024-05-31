@@ -20,7 +20,7 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.4.1'
+VERSION = 'v1.4.2'
 
 args = get_args()
 if args.version:
@@ -32,17 +32,15 @@ if not os.path.exists('logs'):
 
 update_self(VERSION)
 
-FORMATTER = logging.Formatter('| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s')
+format = '| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s'
+FORMATTER = logging.Formatter(format)
+logging.basicConfig(format=format)
 LEVEL = logging.INFO
 logger = logging.getLogger('source')
 logger.setLevel(LEVEL)
-ch = logging.StreamHandler()
 file = logging.FileHandler('logs/' + datetime.now().strftime('%Y%m%d-%H-%M-%S') + '.log', encoding='utf-8')
-ch.setLevel(LEVEL)
-ch.setFormatter(FORMATTER)
 file.setLevel(LEVEL)
 file.setFormatter(FORMATTER)
-logger.addHandler(ch)
 logger.addHandler(file)
 
 SETTINGS = 'settings/settings.json'
@@ -99,7 +97,7 @@ iterator = API(args)
 bot = Bot(
     iterator,
     GENERATOR(answers, {BRAND: args.brand}),
-    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled),
+    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal),
     args.maxanswers,
     WRITER(settings['database']),
     DEMO

@@ -176,4 +176,10 @@ def get_args():
         help='не отвечать на отмененные отзывы из озона'
     )
 
+    parser.add_argument(
+        '--skipnormal',
+        action='store_true',
+        help='не отвечать на не отмененные отзывы из озона'
+    )
+
     return parser.parse_args()
