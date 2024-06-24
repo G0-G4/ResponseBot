@@ -98,12 +98,6 @@ def get_args():
     )
 
     parser.add_argument(
-        '--answers',
-        action='store_true',
-        help = 'вывести примеры ответов.',
-    )
-
-    parser.add_argument(
         '--version',
         action='store_true',
         help = 'показать текущую версию',
@@ -113,12 +107,6 @@ def get_args():
         '--timeleft',
         action='store_true',
         help = 'вывести оставшееся время лицензии в днях'
-    )
-
-    parser.add_argument(
-        '--api',
-        action='store_true',
-        help = 'использовать api для ответов.',
     )
 
     parser.add_argument(
