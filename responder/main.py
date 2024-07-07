@@ -20,7 +20,7 @@ from source.ArgParser import get_args
 from updaters import *
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
-VERSION = 'v1.4.2'
+VERSION = 'v1.5.0'
 
 args = get_args()
 if args.version:
@@ -82,12 +82,11 @@ if args.cookies:
         args.cookies=cookies
 
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
-GENERATOR = {'probabilistic': ProbabilisticGenerator, 'list': ListGenerator, None: ProbabilisticGenerator}[args.generator]
+GENERATOR = {'probabilistic': ProbabilisticGenerator,
+             'list': ListGenerator,
+             'llm' : LlmGenerator,
+             None: ProbabilisticGenerator}[args.generator]
 API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi, 'avitochat': AvitoChat}[args.shop]
-
-if args.answers:
-    Bot(None, GENERATOR(answers), None, 0, None).example_answers()
-    exit()
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
 if DEMO := not check_expiring_license(settings['email'], settings['key'], CURRENT):
@@ -108,7 +107,7 @@ minutes = args.everyminutes
 end = 0
 if minutes:
     end = time.time() - 2 * minutes * 60
-def process(bot, api):
+def process(bot):
     global end
     if minutes and time.time() - end < minutes * 60:
         logger.info('прошло не достаточное количество времени c предыдущего запуска')
@@ -128,9 +127,9 @@ def process(bot, api):
     end = time.time()
 
 if __name__ == '__main__':
-    process(bot, args.api)
+    process(bot)
     if minutes:
-        schedule.every(minutes).minutes.do(process, bot, args.api)
+        schedule.every(minutes).minutes.do(process, bot)
         while True:
             schedule.run_pending()
             time.sleep(1)

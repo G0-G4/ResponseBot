@@ -4,6 +4,9 @@ import logging
 
 from source.NameParser import NameParser
 from source.Comments import Comment
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_community.chat_models.gigachat import GigaChat
 
 logger = logging.getLogger('source')
 
@@ -86,3 +89,23 @@ class ListGenerator(AnswerGenerator):
 
     def get_answer(self, comment: Comment):
         return random.choice(self.answers[comment.status][str(comment.star)])
+    
+
+class LlmGenerator(AnswerGenerator):
+
+    def __init__(self, answers: dict, substitutions: dict):
+        super().__init__(answers, substitutions)
+        chat_template = ChatPromptTemplate.from_messages(
+            [
+                ("system", answers["system"]),
+                ("human", "{user_input}")
+            ]
+        )
+        parser = StrOutputParser()
+        chat = GigaChat(
+            credentials=answers["credentials"], verify_ssl_certs=False)
+        self.chain = chat_template | chat | parser
+
+    def get_answer(self, comment: Comment):
+        user_input = f'star = {comment.star}\ncomment = {comment.comment}\nname = {comment.name}\nclient_name = {comment.client_name}'
+        return self.chain.invoke({"user_input": user_input})

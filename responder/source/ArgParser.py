@@ -52,19 +52,26 @@ def get_args():
         dest='writer'
     )
 
-    writer_select = parser.add_mutually_exclusive_group()
-    writer_select.add_argument(
+    generator_select = parser.add_mutually_exclusive_group()
+    generator_select.add_argument(
         "--probabilistic",
         action='store_const',
         help='составление отзыва из частей.',
         const='probabilistic',
         dest='generator'
     )
-    writer_select.add_argument(
+    generator_select.add_argument(
         "--fromlist",
         action='store_const',
         help='выбирает отзывы из списка.',
         const='list',
+        dest='generator'
+    )
+    generator_select.add_argument(
+        "--llm",
+        action='store_const',
+        help='генерирует ответ с помощью GigaChat.',
+        const='llm',
         dest='generator'
     )
 
