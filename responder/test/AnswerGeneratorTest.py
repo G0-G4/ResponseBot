@@ -1,7 +1,9 @@
 import sys
+
 sys.path.append('.')
 import unittest
 from source.AnswerGenerator import *
+
 
 class AnswerGeneratorTest(unittest.TestCase):
 
@@ -17,15 +19,15 @@ class AnswerGeneratorTest(unittest.TestCase):
 
     def test_list_generator(self):
         generator = ListGenerator({"normal": {
-        "5": [
-            "answer for 5",
-        ],
-        "4": [
-            "answer for 4",
-        ]},
-        "canceled" : {
-            "5": ["answer for 5 canceled"]}}, dict())
-        comment = Comment(None, 4, '', None, None, None, None, None, None, None, None)
+            "5": [
+                "answer for 5",
+            ],
+            "4": [
+                "answer for 4",
+            ]},
+            "canceled": {
+                "5": ["answer for 5 canceled"]}}, dict())
+        comment = Comment(None, 4, '', None, None, None, None, None, None, None)
         comment.status = 'normal'
         self.assertEqual('answer for 4', generator.generate_answer(comment))
         comment.star = 5

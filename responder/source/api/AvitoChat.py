@@ -2,16 +2,18 @@ import datetime
 import json
 import logging
 import time
+from typing import Generator
+
 import requests
 
+from source.Api import Api
+from source.Comment import Comment
 from source.api.AvitoApi import check_auth
-from source.Comments import Comment
-from source.CommentsIterator import CommentsIterator
 
 logger = logging.getLogger('source')
 
 
-class AvitoChat(CommentsIterator):
+class AvitoChat(Api):
 
     def __init__(self, args) -> None:
         self.sleep = args.shortsleep
@@ -31,11 +33,11 @@ class AvitoChat(CommentsIterator):
     def get_access_token(self, client_id, secret):
         data = f'grant_type=client_credentials&client_id={client_id}&client_secret={secret}'
         res = self.session.post(self.auth_url, data=data, headers={
-                                'Content-Type': 'application/x-www-form-urlencoded'})
+            'Content-Type': 'application/x-www-form-urlencoded'})
         logger.info(res)
         return res.json()['access_token']
 
-    def comments(self) -> Comment:
+    def comments(self) -> Generator[Comment, None, None]:
         offset = 0
         chats = self.get_chats(offset).json()
         hasNext = len(chats['chats']) > 0
@@ -75,9 +77,8 @@ class AvitoChat(CommentsIterator):
                     name=None,
                     shop='avitochat',
                     client_name=chat['users'][0]['name'],
-                    status = 'normal',
-                    answer_func=self.__answer,
-                    **{'chat_id': chat['id']}
+                    status='normal',
+                    helper_id=chat['id']
                 )
                 time.sleep(self.sleep)
             offset += len(chats['chats'])
@@ -101,9 +102,10 @@ class AvitoChat(CommentsIterator):
         return info
 
     @check_auth
-    def __answer(self, message, chat_id):
+    def answer(self, comment: Comment):
+        chat_id = comment.helper_id
         payload = json.dumps({
-            'message': {'text' : message},
+            'message': {'text': comment.answer},
             'type': 'text'
         })
         response = self.session.post(self.answer_url.replace(

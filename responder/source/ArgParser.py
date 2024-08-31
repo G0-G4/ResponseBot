@@ -1,11 +1,12 @@
 import argparse
 
+
 def get_args():
     parser = argparse.ArgumentParser(description='программа для автоматизации отзывов на маркетплейсах')
 
     shop_select = parser.add_mutually_exclusive_group()
     shop_select.add_argument(
-        '--wildberries', '-wb', 
+        '--wildberries', '-wb',
         action='store_const',
         help='режим работы с wildberries',
         const='wildberries',
@@ -83,23 +84,23 @@ def get_args():
 
     parser.add_argument(
         '--shortsleep', '-ss',
-        default = 0.5,
-        metavar = '',
-        type = float,
-        help = 'пауза между ответами.')
+        default=0.5,
+        metavar='',
+        type=float,
+        help='пауза между ответами.')
 
     parser.add_argument(
         '--maxanswers', '-ma',
-        type = float,
-        help = 'максимальное количество ответов',
-        default = float('inf'),
-        metavar = ''
+        type=float,
+        help='максимальное количество ответов',
+        default=float('inf'),
+        metavar=''
     )
 
     parser.add_argument(
         '--fromstar', '-fs',
-        type = int,
-        help = 'оценка с которой начинать обработку.',
+        type=int,
+        help='оценка с которой начинать обработку.',
         default=0,
         metavar=''
     )
@@ -107,62 +108,62 @@ def get_args():
     parser.add_argument(
         '--version',
         action='store_true',
-        help = 'показать текущую версию',
+        help='показать текущую версию',
     )
 
     parser.add_argument(
         '--timeleft',
         action='store_true',
-        help = 'вывести оставшееся время лицензии в днях'
+        help='вывести оставшееся время лицензии в днях'
     )
 
     parser.add_argument(
         '--companyid',
-        type = str,
-        help = 'id компании ozon',
-        metavar = ''
+        type=str,
+        help='id компании ozon',
+        metavar=''
     )
 
     parser.add_argument(
         '--cookies',
-        type = str,
-        help = 'путь до cookies',
-        metavar = ''
+        type=str,
+        help='путь до cookies',
+        metavar=''
     )
 
     parser.add_argument(
         '--apikey',
-        type = str,
-        help = 'api токен',
-        metavar = ''
+        type=str,
+        help='api токен',
+        metavar=''
     )
 
     parser.add_argument(
         '--everyminutes',
-        type = float,
-        help = 'пауза между запусками в минутах',
-        metavar = ''
+        type=float,
+        help='пауза между запусками в минутах',
+        metavar=''
     )
 
     parser.add_argument(
         '--brand',
-        type = str,
-        help = 'название бренда для подстановки в $brand$',
-        metavar = ''
+        type=str,
+        help='название бренда для подстановки в $brand$',
+        metavar=''
     )
 
     parser.add_argument(
         '--new',
-        type = float,
-        help = 'сообщения с момента получения которых прошло меньше часов не будут обрабатываться. Только для чатов авито',
-        metavar = ''
+        type=float,
+        help='сообщения с момента получения которых прошло меньше часов не будут обрабатываться. Только для чатов авито',
+        metavar=''
     )
 
     parser.add_argument(
         '--old',
-        type = float,
-        help = 'сообщения с момента получения которых прошло больше часов не будут обрабатываться. Только для чатов авито',
-        metavar = ''
+        type=float,
+        help='сообщения с момента получения которых прошло больше часов не будут обрабатываться. Только для чатов авито',
+        metavar=''
     )
 
     parser.add_argument(
@@ -175,6 +176,20 @@ def get_args():
         '--skipnormal',
         action='store_true',
         help='не отвечать на не отмененные отзывы из озона'
+    )
+
+    parser.add_argument(
+        '--days',
+        type=int,
+        help='количество дней на которые надо отвечать в архиве wildberries. По умолчанию 30',
+        default=30,
+        metavar=''
+    )
+
+    parser.add_argument(
+        '--verbose',
+        action='store_true',
+        help='более подробное логирование'
     )
 
     return parser.parse_args()

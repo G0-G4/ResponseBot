@@ -1,10 +1,9 @@
+import csv
 import logging
 import sqlite3
-import csv
-
 from datetime import datetime
 
-from source.Comments import Comment
+from source.Comment import Comment
 
 
 class Writer:
@@ -12,7 +11,7 @@ class Writer:
     def __init__(self, name: str):
         self.name = name
 
-    def write(self, comment : Comment):
+    def write(self, comment: Comment):
         ...
 
     def __enter__(self):
@@ -21,8 +20,9 @@ class Writer:
     def __exit__(self, exception_type, exception_value, traceback):
         ...
 
+
 class SqliteWriter(Writer):
-        
+
     def __open(self, db: str):
         self.counter = 0
         self.con = sqlite3.connect(db)
@@ -39,10 +39,11 @@ class SqliteWriter(Writer):
                 shop     TEXT
             )""")
 
-    def write(self, comment : Comment):
-        self.cur.execute("INSERT into comments(article, star, date, name, comment, answer, shop) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (comment.article, comment.star, comment.date,
-        comment.name, comment.comment, comment.answer, comment.shop))
+    def write(self, comment: Comment):
+        self.cur.execute(
+            "INSERT into comments(article, star, date, name, comment, answer, shop) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (comment.article, comment.star, comment.date,
+             comment.name, comment.comment, comment.answer, comment.shop))
         self.counter += 1
         if self.counter % 10 == 0:
             self.con.commit()
@@ -58,7 +59,7 @@ class SqliteWriter(Writer):
 
 class CsvWriter(Writer):
 
-    def write(self, comment : Comment):
+    def write(self, comment: Comment):
         comment.comment = comment.comment.replace('\n', ' ')
         comment.answer = comment.answer.replace('\n', ' ')
         self.writer.writerow([

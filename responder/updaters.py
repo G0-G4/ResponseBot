@@ -1,11 +1,9 @@
-import requests
-import platform
-import zipfile
-import os
-import re
-import time
-from sys import exit
 import logging
+import os
+import time
+
+import requests
+
 
 def update_self(current_version):
     try:
@@ -14,13 +12,13 @@ def update_self(current_version):
         data = response.json()
         if need_update(current_version, data['tag_name']):
             print('есть более новая версия.', data['tag_name'], 'текущая -', current_version)
-            print('Информация о новой версии:') #TODO сохранять сообщение в файл
+            print('Информация о новой версии:')
             print(data['body'])
             print('Загрузить обновление?')
             ans = input('введите да/нет >> ')
-            if(ans.lower().strip() == 'да'):
+            if (ans.lower().strip() == 'да'):
                 print('скачивание новой версии')
-                url = list(filter(lambda x : x['name'] == 'main.exe', data['assets']))[0]['browser_download_url']
+                url = list(filter(lambda x: x['name'] == 'main.exe', data['assets']))[0]['browser_download_url']
                 response = s.get(url)
                 if (response.status_code == 200):
                     os.rename('main.exe', 'main' + current_version + '_' + str(int(time.time())) + '.exe')
@@ -35,7 +33,8 @@ def update_self(current_version):
         logging.error(e)
         logging.warning('не удалось произвести обновление')
 
-def need_update(curr, new): 
+
+def need_update(curr, new):
     curr = curr.split('.')
     new = new.split('.')
     curr[0] = curr[0][1:]
@@ -43,4 +42,3 @@ def need_update(curr, new):
     curr = tuple(map(int, curr))
     new = tuple(map(int, new))
     return new > curr
-    

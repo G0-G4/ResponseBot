@@ -1,17 +1,19 @@
 import datetime
 import json
-import time
 import logging
-import requests
-import browser_cookie3
+import time
+from typing import Generator
 
-from source.Comments import Comment
-from source.CommentsIterator import CommentsIterator
+import browser_cookie3
+import requests
+
+from source.Api import Api
+from source.Comment import Comment
 
 logger = logging.getLogger('source')
 
 
-class OzonApi (CommentsIterator):
+class OzonApi(Api):
 
     def __init__(self, args) -> None:
         self.sleep = args.shortsleep
@@ -25,7 +27,7 @@ class OzonApi (CommentsIterator):
             'with_counters': False,
             'sort': {'sort_by': 'PUBLISHED_AT', 'sort_direction': 'DESC'},
             'company_type': 'seller',
-            'filter': {'interaction_status': ['NOT_VIEWED', 'VIEWED']}, 
+            'filter': {'interaction_status': ['NOT_VIEWED', 'VIEWED']},
             'company_id': self.company_id,
             'pagination_last_timestamp': None,
             'pagination_last_uuid': None}
@@ -57,7 +59,7 @@ class OzonApi (CommentsIterator):
             for cookie in args.cookies:
                 self.session.cookies.set(cookie['name'], cookie['value'])
 
-    def comments(self) -> Comment:
+    def comments(self) -> Generator[Comment, None, None]:
         params = self.load_more_params.copy()
         for comment in self.iterate_comments(params):
             yield comment
@@ -65,36 +67,38 @@ class OzonApi (CommentsIterator):
 
     def iterate_comments(self, params):
         hasnext = True
-        feedbacks = self.session.post(self.url, data=json.dumps(
-            params), headers=self.headers)
-        logger.info(feedbacks)
-        feedbacks = feedbacks.json()
-        logger.debug(str(feedbacks))
+        feedbacks = self.__get_feedbacks(params).json()
         while hasnext:
             for feedback in feedbacks['result']:
                 yield Comment(
                     article=feedback['product']['offer_id'],
                     star=feedback['rating'],
-                    comment= feedback['text']['positive'] +
-                    ' ' + feedback['text']['negative'] +
-                    ' ' + feedback['text']['comment'],
+                    comment=feedback['text']['positive'] +
+                            ' ' + feedback['text']['negative'] +
+                            ' ' + feedback['text']['comment'],
                     answer=None,
                     date=int(datetime.datetime.strptime(
                         feedback['published_at'], '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()),
                     name=feedback['product']['title'],
                     shop='ozon',
                     client_name=feedback['author_name'],
-                    status = 'canceled' if feedback['orderDeliveryType'] == 'REVIEW_ORDER_DELIVERY_CANCELED' else 'normal',
-                    answer_func=self.__answer,
-                    **{'uuid': feedback['uuid']}
+                    status='canceled' if feedback[
+                                             'orderDeliveryType'] == 'REVIEW_ORDER_DELIVERY_CANCELED' else 'normal',
+                    helper_id=feedback['uuid']
                 )
                 logger.debug(str(feedback))
             params['pagination_last_timestamp'] = feedbacks['pagination_last_timestamp']
             params['pagination_last_uuid'] = feedbacks['pagination_last_uuid']
             hasnext = feedbacks['hasNext']
-            feedbacks = self.session.post(self.url, data=json.dumps(
-                params), headers=self.headers).json()
-            logger.debug(str(feedbacks))
+            feedbacks = self.__get_feedbacks(params).json()
+
+    def __get_feedbacks(self, params):
+        response = self.session.post(self.url, data=json.dumps(params), headers=self.headers)
+        logger.info(response)
+        if response.status_code != 200:
+            logger.info(response.text)
+        logger.debug(response.text)
+        return response
 
     def get_answers(self, uuid):
         payload = json.dumps({
@@ -107,17 +111,17 @@ class OzonApi (CommentsIterator):
         logger.info(res.text)
         return res.json()
 
-    def __answer(self, answer, uuid):
+    def answer(self, comment: Comment):
         payload = json.dumps({
             'company_id': self.company_id,
             'company_type': 'seller',
             'parent_comment_id': 0,
-            'review_uuid': uuid,
-            'text': answer
+            'review_uuid': comment.helper_id,
+            'text': comment.answer
         })
         response = self.session.post(
             self.answer_url, data=payload, headers=self.headers).text
-        commited_answers = self.get_answers(uuid)
+        commited_answers = self.get_answers(comment.helper_id)
         if len(commited_answers['result']) == 0:
             logger.info('ответ не был сохранен')
             raise Exception('answer was not saved in ozon')

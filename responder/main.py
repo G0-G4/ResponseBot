@@ -1,24 +1,18 @@
 import json
-import time
-import datetime
-import time
-import logging
-import platform
-import schedule
-import os
 from sys import exit
 
-from source.Bots import *
-from source.Accepter import Accepter
-from source.Writers import *
-from source.api.WildberriesApi import WildberriesApi
-from source.api.OzonApi import OzonApi
-from source.api.AvitoApi import AvitoApi
-from source.api.AvitoChat import AvitoChat
+import schedule
+
+from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 from source.AnswerGenerator import *
 from source.ArgParser import get_args
+from source.Bots import *
+from source.Writers import *
+from source.api.AvitoApi import AvitoApi
+from source.api.AvitoChat import AvitoChat
+from source.api.OzonApi import OzonApi
+from source.api.WildberriesApi import WildberriesApi
 from updaters import *
-from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 
 VERSION = 'v1.5.0'
 
@@ -36,9 +30,12 @@ format = '| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s'
 FORMATTER = logging.Formatter(format)
 logging.basicConfig(format=format)
 LEVEL = logging.INFO
+if args.verbose:
+    LEVEL = logging.DEBUG
 logger = logging.getLogger('source')
 logger.setLevel(LEVEL)
-file = logging.FileHandler('logs/' + datetime.now().strftime('%Y%m%d-%H-%M-%S') + '.log', encoding='utf-8')
+file = logging.FileHandler('logs/' + datetime.now().strftime('%Y-%m-%d-%H-%M-%S') + '.log',
+                           encoding='utf-8')
 file.setLevel(LEVEL)
 file.setFormatter(FORMATTER)
 logger.addHandler(file)
@@ -46,8 +43,8 @@ logger.addHandler(file)
 SETTINGS = 'settings/settings.json'
 CURRENT = get_current_timestamp()
 
-logger.debug(args)
-with open (SETTINGS, 'r', encoding='utf-8') as f:
+logger.info(args)
+with open(SETTINGS, 'r', encoding='utf-8') as f:
     settings = json.load(f)
 
 if args.timeleft:
@@ -64,27 +61,29 @@ if (args.shop == 'wildberries' and not args.apikey):
 
 if (args.shop == 'ozon'):
     if (not args.cookies):
-        logger.warning('файл cookies не указан через параметр --cookies. Закройте chrome, чтобы было возможно прочитать стандартный файл.')
+        logger.warning(
+            'файл cookies не указан через параметр --cookies. Закройте chrome, чтобы было возможно прочитать стандартный файл.')
     if (not args.companyid):
         logger.warning('укажите id компании через --companyid')
         exit()
 
 if not args.generator or not args.file:
-    logger.warning('не указан способ генерации ответов или файл источник. Проверьте опцию --file и укажите режим --fromlist или --probabilistic')
+    logger.warning(
+        'не указан способ генерации ответов или файл источник. Проверьте опцию --file и укажите режим --fromlist или --probabilistic')
     exit()
 
-with open (args.file, 'r', encoding='utf-8') as f:
+with open(args.file, 'r', encoding='utf-8') as f:
     answers = json.load(f)
 
 if args.cookies:
-    with open (args.cookies, 'r', encoding='utf-8') as f:
+    with open(args.cookies, 'r', encoding='utf-8') as f:
         cookies = json.load(f)
-        args.cookies=cookies
+        args.cookies = cookies
 
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
 GENERATOR = {'probabilistic': ProbabilisticGenerator,
              'list': ListGenerator,
-             'llm' : LlmGenerator,
+             'llm': LlmGenerator,
              None: ProbabilisticGenerator}[args.generator]
 API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi, 'avitochat': AvitoChat}[args.shop]
 
@@ -100,13 +99,14 @@ bot = Bot(
     args.maxanswers,
     WRITER(settings['database']),
     DEMO
-    )
-
+)
 
 minutes = args.everyminutes
 end = 0
 if minutes:
     end = time.time() - 2 * minutes * 60
+
+
 def process(bot):
     global end
     if minutes and time.time() - end < minutes * 60:
@@ -125,6 +125,7 @@ def process(bot):
             proc = False
     logger.info('конец ' + time.strftime('%H-%M'))
     end = time.time()
+
 
 if __name__ == '__main__':
     process(bot)

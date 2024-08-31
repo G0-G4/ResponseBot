@@ -1,9 +1,10 @@
 import logging
 import re
 
-from source.Comments import Comment
+from source.Comment import Comment
 
 logger = logging.getLogger('source')
+
 
 class Accepter:
 
@@ -27,7 +28,7 @@ class Accepter:
             logger.info("пропуск т.к. отзыв содержит стоп слово")
             return False
         return True
-    
+
     def stop_word_in(self, comment: str) -> bool:
         comment = self.remove_punctuation(comment).lower()
         words = set(comment.split())

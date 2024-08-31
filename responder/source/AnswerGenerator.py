@@ -1,17 +1,19 @@
-import random
-import spintax
 import logging
+import random
 
-from source.NameParser import NameParser
-from source.Comments import Comment
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
+import spintax
 from langchain_community.chat_models.gigachat import GigaChat
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+
+from source.Comment import Comment
+from source.NameParser import NameParser
 
 logger = logging.getLogger('source')
 
 NAME = '$name$'
 BRAND = '$brand$'
+
 
 class AnswerGenerator:
 
@@ -34,20 +36,21 @@ class AnswerGenerator:
         if name:
             answer = answer.replace(NAME, name)
         return spintax.spin(answer)
-    
+
     def check_answer(self, answer):
         if NAME in answer or BRAND in answer:
             raise RuntimeError('в ответе осталось $name$ или $brand$: "' + answer + '"')
         return answer
-    
+
     def get_answer(self, comment: Comment):
         ...
+
 
 class ProbabilisticGenerator(AnswerGenerator):
 
     def __init__(self, answers: dict, substitutions: dict):
         super().__init__(answers, substitutions)
-    
+
     def get_answer(self, comment: Comment):
         star = comment.star
         comment = comment.comment
@@ -63,8 +66,9 @@ class ProbabilisticGenerator(AnswerGenerator):
                 else:
                     answer += ' ' + random.choice(self.answers['gratitude no comment'])
             if random.random() < 0.5 and comment:
-                answer += ' ' + random.choice(self.answers['main']) + ' ' +  random.choice(self.answers['recommendations'])
-        
+                answer += ' ' + random.choice(self.answers['main']) + ' ' + random.choice(
+                    self.answers['recommendations'])
+
         elif star == 3:
             if comment:
                 answer += ' ' + random.choice(self.answers['3'])
@@ -78,10 +82,11 @@ class ProbabilisticGenerator(AnswerGenerator):
                 answer += ' ' + random.choice(self.answers['apologies'])
             if comment:
                 answer += ' ' + random.choice(self.answers['examination'])
-        
+
         answer += ' ' + random.choice(self.answers['goodbye'])
         return answer
-    
+
+
 class ListGenerator(AnswerGenerator):
 
     def __init__(self, answers: dict, substitutions: dict):
@@ -89,7 +94,7 @@ class ListGenerator(AnswerGenerator):
 
     def get_answer(self, comment: Comment):
         return random.choice(self.answers[comment.status][str(comment.star)])
-    
+
 
 class LlmGenerator(AnswerGenerator):
 

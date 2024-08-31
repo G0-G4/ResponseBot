@@ -1,9 +1,10 @@
-import pymorphy2
+import pymorphy3
+
 
 class NameParser:
 
     def __init__(self) -> None:
-        self.morph = pymorphy2.MorphAnalyzer(path='dicts')
+        self.morph = pymorphy3.MorphAnalyzer()
 
     def get_name(self, name) -> str:
         if name is None or name.isspace() or name == '':

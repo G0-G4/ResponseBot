@@ -1,8 +1,10 @@
 import sys
+
 sys.path.append('.')
 import unittest
 from source.Accepter import Accepter
-from source.Comments import Comment
+from source.Comment import Comment
+
 
 class AccepterTest(unittest.TestCase):
 
@@ -18,7 +20,7 @@ class AccepterTest(unittest.TestCase):
         self.assertTrue(res)
 
     def test_accept_star(self):
-        comment = Comment(None, 5, '', None, None, None, None, None, None, None, None)
+        comment = Comment(None, 5, '', None, None, None, None, None, None, None)
         accepter = Accepter(4, set())
         self.assertTrue(accepter.accept(comment))
         comment.star = 4
@@ -27,7 +29,7 @@ class AccepterTest(unittest.TestCase):
         self.assertFalse(accepter.accept(comment))
 
     def test_accept_word(self):
-        comment = Comment(None, 5, 'два', None, None, None, None, None, None, None, None)
+        comment = Comment(None, 5, 'два', None, None, None, None, None, None, None)
         s = set(['раз', 'два', 'три'])
         accepter = Accepter(0, s)
         self.assertFalse(accepter.accept(comment))
@@ -35,7 +37,7 @@ class AccepterTest(unittest.TestCase):
         self.assertTrue(accepter.accept(comment))
 
     def test_accept_both(self):
-        comment = Comment(None, 2, '', None, None, None, None, None, None, None, None)
+        comment = Comment(None, 2, '', None, None, None, None, None, None, None)
         s = set(['раз', 'два', 'три'])
         accepter = Accepter(4, s)
         self.assertFalse(accepter.accept(comment))
@@ -44,7 +46,7 @@ class AccepterTest(unittest.TestCase):
         self.assertFalse(accepter.accept(comment))
 
     def test_skip_canceled(self):
-        comment = Comment(None, 2, '', None, None, None, None, None, None, None, None)
+        comment = Comment(None, 2, '', None, None, None, None, None, None, None)
         comment.status = 'canceled'
         accepter = Accepter(0, set(), True)
         self.assertFalse(accepter.accept(comment))
@@ -53,13 +55,14 @@ class AccepterTest(unittest.TestCase):
         self.assertTrue(accepter.accept(comment))
 
     def test_skip_normal(self):
-        comment = Comment(None, 2, '', None, None, None, None, None, None, None, None)
+        comment = Comment(None, 2, '', None, None, None, None, None, None, None)
         comment.status = 'canceled'
         accepter = Accepter(0, set(), False, True)
         self.assertTrue(accepter.accept(comment))
         comment.comment = 'привет мир три!'
         comment.status = 'normal'
         self.assertFalse(accepter.accept(comment))
+
 
 if __name__ == '__main__':
     unittest.main()

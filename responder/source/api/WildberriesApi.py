@@ -2,30 +2,32 @@ import datetime
 import json
 import logging
 import time
+from typing import Generator
+
 import requests
 
-from source.Comments import Comment
-from source.CommentsIterator import CommentsIterator
+from source.Api import Api
+from source.Comment import Comment
 
 logger = logging.getLogger('source')
 
 
-class WildberriesApi(CommentsIterator):
+class WildberriesApi(Api):
 
-    def __init__(self, args, days=2):
+    def __init__(self, args):
         self.base = 'https://feedbacks-api.wb.ru'
         # base = 'https://feedbacks-api-sandbox.wb.ru'
         self.sleep = args.shortsleep
         self.session = requests.Session()
-        self.end_time = time.time() - days * 24 * 60 * 60
-        self.days = days
+        self.end_time = time.time() - args.days * 24 * 60 * 60
+        self.days = args.days
         self.answer_url = self.base + '/api/v1/feedbacks'
         self.apikey = args.apikey
         self.headers = {
             'Authorization': args.apikey
         }
 
-    def comments(self) -> Comment:
+    def comments(self) -> Generator[Comment, None, None]:
         for comment in self.iterate_archive():
             yield comment
             time.sleep(self.sleep)
@@ -33,35 +35,35 @@ class WildberriesApi(CommentsIterator):
             yield comment
             time.sleep(self.sleep)
 
-    def iterate_archive(self) -> Comment:
+    def iterate_archive(self) -> Generator[Comment, None, None]:
         skip = 0
         take = 100
         url = self.base + '/api/v1/feedbacks/archive?order=dateDesc'
         run = True
         while run:
-            feedbacks = self.session.get(url+'&skip='+str(skip)+'&take='+str(take), headers=self.headers)
+            feedbacks = self.session.get(url + '&skip=' + str(skip) + '&take=' + str(take), headers=self.headers)
             logger.info(feedbacks)
             logger.debug(feedbacks.json())
             if len(feedbacks.json()['data']['feedbacks']) == 0:
-                run = False
                 break
             for feedback in feedbacks.json()['data']['feedbacks']:
-                date=int(datetime.datetime.strptime(
-                        feedback['createdDate'], "%Y-%m-%dT%H:%M:%S%z").timestamp())
+                date = int(datetime.datetime.strptime(
+                    feedback['createdDate'], "%Y-%m-%dT%H:%M:%S%z").timestamp())
                 if date < self.end_time:
-                    logger.info('feedback older then ' + str(self.days) + ' days. created at ' + feedback['createdDate'])
+                    logger.info(
+                        'feedback older then ' + str(self.days) + ' days. created at ' + feedback['createdDate'])
                     run = False
                     break
-                comment = self.__feedback_to_comment(feedback) 
-                if feedback['answer'] != None:
-                    comment.answer = feedback['answer']['text'] # TODO remove answer from comment and remove answer function from it
+                comment = self.__feedback_to_comment(feedback)
+                if feedback['answer'] is not None:
+                    comment.answer = feedback['answer']['text']
                     logger.info('отзыв уже обработан.\n' + str(comment))
                     continue
                 yield comment
             skip += take
-   
-    def iterate_comments(self) -> Comment:
-        take=100
+
+    def iterate_comments(self) -> Generator[Comment, None, None]:
+        take = 100
         url = self.base + '/api/v1/feedbacks?isAnswered=false&order=dateDesc&skip=0&take=' + str(take)
         run = True
         while run:
@@ -69,17 +71,17 @@ class WildberriesApi(CommentsIterator):
             logger.info(feedbacks)
             logger.debug(feedbacks.json())
             if len(feedbacks.json()['data']['feedbacks']) == 0:
-                run = False
                 break
             for feedback in feedbacks.json()['data']['feedbacks']:
-                comment = self.__feedback_to_comment(feedback) 
-                if feedback['answer'] != None:
-                    comment.answer = feedback['answer']['text'] # TODO remove answer from comment and remove answer function from it
+                comment = self.__feedback_to_comment(feedback)
+                if feedback['answer'] is not None:
+                    comment.answer = feedback['answer'][
+                        'text']
                     logger.info('отзыв уже обработан.\n' + str(comment))
                     continue
-                yield comment 
+                yield comment
 
-    def __feedback_to_comment(self, feedback:dict) -> Comment:
+    def __feedback_to_comment(self, feedback: dict) -> Comment:
         return Comment(
             article=feedback['productDetails']['supplierArticle'],
             star=feedback['productValuation'],
@@ -90,15 +92,14 @@ class WildberriesApi(CommentsIterator):
             name=feedback['productDetails']['productName'],
             shop='wildberries',
             client_name=feedback['userName'],
-            status = 'normal',
-            answer_func=self.__answer,
-            **{'id': feedback['id']}
+            status='normal',
+            helper_id=feedback['id']
         )
 
-    def __answer(self, answer, id):
+    def answer(self, comment: Comment):
         payload = json.dumps({
-            'id': id,
-            'text': answer
+            'id': comment.helper_id,
+            'text': comment.answer
         })
         response = self.session.patch(self.answer_url, data=payload, headers=self.headers)
         if response.status_code != 200:
