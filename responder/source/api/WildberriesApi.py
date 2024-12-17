@@ -21,10 +21,11 @@ class WildberriesApi(Api):
         self.session = requests.Session()
         self.end_time = time.time() - args.days * 24 * 60 * 60
         self.days = args.days
-        self.answer_url = self.base + '/api/v1/feedbacks'
+        self.answer_url = self.base + '/api/v1/feedbacks/answer'
         self.apikey = args.apikey
         self.headers = {
-            'Authorization': args.apikey
+            'Authorization': args.apikey,
+            'Content-Type': 'application/json'
         }
 
     def comments(self) -> Generator[Comment, None, None]:
@@ -102,5 +103,5 @@ class WildberriesApi(Api):
             'text': comment.answer
         })
         response = self.session.patch(self.answer_url, data=payload, headers=self.headers)
-        if response.status_code != 200:
+        if response.status_code >= 300:
             raise Exception(response.text)
