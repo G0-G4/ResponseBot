@@ -2,10 +2,10 @@ import logging
 import time
 
 from source.Accepter import Accepter
-from source.AnswerGenerator import AnswerGenerator
 from source.Api import Api
 from source.Comment import Comment
 from source.Writers import Writer
+from source.answerGenerators.AnswerGenerator import AnswerGenerator
 
 logger = logging.getLogger('source')
 

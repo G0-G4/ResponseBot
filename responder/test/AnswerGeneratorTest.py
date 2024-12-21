@@ -1,8 +1,11 @@
 import sys
 
+from source.Comment import Comment
+from source.answerGenerators import *
+from source.answerGenerators.Constants import *
+
 sys.path.append('.')
 import unittest
-from source.AnswerGenerator import *
 
 
 class AnswerGeneratorTest(unittest.TestCase):

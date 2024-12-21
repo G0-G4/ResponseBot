@@ -4,10 +4,11 @@ from sys import exit
 import schedule
 
 from simple_license import check_expiring_license, get_current_timestamp, get_time_left
-from source.AnswerGenerator import *
 from source.ArgParser import get_args
 from source.Bots import *
 from source.Writers import *
+from source.answerGenerators import *
+from source.answerGenerators.Constants import *
 from source.api.AvitoApi import AvitoApi
 from source.api.AvitoChat import AvitoChat
 from source.api.OzonApi import OzonApi
@@ -51,19 +52,19 @@ if args.timeleft:
     print('осталось дней - ', get_time_left(settings['email'], settings['key'], CURRENT))
     exit()
 
-if (args.shop == None):
+if args.shop is None:
     logger.warning('укажите магазин')
     exit()
 
-if (args.shop == 'wildberries' and not args.apikey):
+if args.shop == 'wildberries' and not args.apikey:
     logger.warning('укажите токен api через --apikey')
     exit()
 
-if (args.shop == 'ozon'):
-    if (not args.cookies):
+if args.shop == 'ozon':
+    if not args.cookies:
         logger.warning(
             'файл cookies не указан через параметр --cookies. Закройте chrome, чтобы было возможно прочитать стандартный файл.')
-    if (not args.companyid):
+    if not args.companyid:
         logger.warning('укажите id компании через --companyid')
         exit()
 
