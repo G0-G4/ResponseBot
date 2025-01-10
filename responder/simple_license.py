@@ -78,11 +78,16 @@ def get_time_left(email: str, license: str, current: int, type: int = DAYS):
 
 
 if __name__ == '__main__':
-    current = int(get_current_timestamp())
+    check = input('c for check g for generate >> ')
     mail = input('email >> ')
-    days = int(input('days >> '))
-    license = generate_expiring_license(mail, days, DAYS)
-    print(license)
+    current = int(get_current_timestamp())
+    if check == 'g':
+        days = int(input('days >> '))
+        license = generate_expiring_license(mail, days, DAYS)
+        print(license)
+    else:
+        license = input('key >> ')
+
     info = check_expiring_license(mail, license, current)
     print(info)
     print(get_time_left(mail, license, current, DAYS))
