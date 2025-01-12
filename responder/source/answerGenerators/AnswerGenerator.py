@@ -2,7 +2,7 @@ import logging
 
 import spintax
 
-from Constants import *
+from source.answerGenerators.Constants import *
 from source.Comment import Comment
 from source.NameParser import NameParser
 

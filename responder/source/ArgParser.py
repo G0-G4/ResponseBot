@@ -75,11 +75,18 @@ def get_args():
         const='llm',
         dest='generator'
     )
+    generator_select.add_argument(
+        "--custom",
+        action='store_const',
+        const='custom',
+        dest='generator',
+        help='генерация с помощью своего скрипта. Путь до скрипта передается через --file'
+    )
 
     parser.add_argument(
         "--file",
         type=str,
-        help='файл для генерации ответов'
+        help='путь до файла с шаблонами ответов для генерации ответов или скрипта в случае --custom'
     )
 
     parser.add_argument(

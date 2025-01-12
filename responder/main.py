@@ -15,7 +15,7 @@ from source.api.OzonApi import OzonApi
 from source.api.WildberriesApi import WildberriesApi
 from updaters import *
 
-VERSION = 'v1.5.2'
+VERSION = 'v1.5.3'
 
 args = get_args()
 if args.version:
@@ -70,11 +70,17 @@ if args.shop == 'ozon':
 
 if not args.generator or not args.file:
     logger.warning(
-        'не указан способ генерации ответов или файл источник. Проверьте опцию --file и укажите режим --fromlist или --probabilistic')
+        'не указан способ генерации ответов или файл источник. Проверьте опцию --file и укажите режим генерации ответов')
     exit()
 
-with open(args.file, 'r', encoding='utf-8') as f:
-    answers = json.load(f)
+if args.generator == 'custom':
+    with open(args.file, 'r', encoding='utf-8') as f:
+        script = f.read()  # loads answers and UserGenerator
+        gen = compile(script, args.file, 'exec')
+        exec(gen, globals(), locals())
+else:
+    with open(args.file, 'r', encoding='utf-8') as f:
+        answers = json.load(f)
 
 if args.cookies:
     with open(args.cookies, 'r', encoding='utf-8') as f:
@@ -82,10 +88,17 @@ if args.cookies:
         args.cookies = cookies
 
 WRITER = {'csv': CsvWriter, 'sqlite': SqliteWriter, 'void': Writer, None: Writer}[args.writer]
-GENERATOR = {'probabilistic': ProbabilisticGenerator,
-             'list': ListGenerator,
-             'llm': LlmGenerator,
-             None: ProbabilisticGenerator}[args.generator]
+match args.generator:
+    case 'probabilistic':
+        GENERATOR = ProbabilisticGenerator(answers, {BRAND: args.brand})
+    case 'list':
+        GENERATOR = ListGenerator(answers, {BRAND: args.brand})
+    case 'llm':
+        GENERATOR = LlmGenerator(answers, {BRAND: args.brand})
+    case 'custom':
+        GENERATOR = CustomGenerator(answers, {BRAND: args.brand}, UserGenerator())
+    case _:
+        GENERATOR = ProbabilisticGenerator(answers, {BRAND: args.brand})
 API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi, 'avitochat': AvitoChat}[args.shop]
 
 # да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
@@ -95,7 +108,7 @@ if DEMO := not check_expiring_license(settings['email'], settings['key'], CURREN
 iterator = API(args)
 bot = Bot(
     iterator,
-    GENERATOR(answers, {BRAND: args.brand}),
+    GENERATOR,
     Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal),
     args.maxanswers,
     WRITER(settings['database']),

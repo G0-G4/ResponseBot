@@ -1,7 +1,7 @@
 import random
 
 from source.Comment import Comment
-from source.answerGenerators.AnswerGenerator import AnswerGenerator
+from source.answerGenerators import AnswerGenerator
 
 
 class ProbabilisticGenerator(AnswerGenerator):
