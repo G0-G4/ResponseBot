@@ -1,8 +1,6 @@
 import base64
 import hashlib
 import logging
-import time
-from datetime import datetime
 
 import requests
 from cryptography.fernet import Fernet, InvalidToken
@@ -17,8 +15,9 @@ MINUTES = 60
 
 
 def get_current_timestamp():
-    data = requests.get('https://timeapi.io/api/time/current/zone?timeZone=GMT').json()
-    return time.mktime(datetime.strptime(data['dateTime'][:-1], '%Y-%m-%dT%H:%M:%S.%f').timetuple())
+    data = requests.get('https://aisenseapi.com/services/v1/timestamp').json()
+    return data['timestamp']
+
 
 
 def get_fernet(password: str):

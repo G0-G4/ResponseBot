@@ -15,7 +15,7 @@ from source.api.OzonApi import OzonApi
 from source.api.WildberriesApi import WildberriesApi
 from updaters import *
 
-VERSION = 'v1.5.3'
+VERSION = 'v1.5.4'
 
 args = get_args()
 if args.version:
