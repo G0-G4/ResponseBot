@@ -6,6 +6,7 @@ import requests
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -15,8 +16,7 @@ MINUTES = 60
 
 
 def get_current_timestamp():
-    data = requests.get('https://aisenseapi.com/services/v1/timestamp').json()
-    return data['timestamp']
+    return time.time()
 
 
 
