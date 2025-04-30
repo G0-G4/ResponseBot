@@ -15,8 +15,7 @@ logger = logging.getLogger('source')
 class WildberriesApi(Api):
 
     def __init__(self, args):
-        self.base = 'https://feedbacks-api.wb.ru'
-        # base = 'https://feedbacks-api-sandbox.wb.ru'
+        self.base = 'https://feedbacks-api.wildberries.ru'
         self.sleep = args.shortsleep
         self.session = requests.Session()
         self.end_time = time.time() - args.days * 24 * 60 * 60
