@@ -188,7 +188,13 @@ def get_args():
     parser.add_argument(
         '--skipempty',
         action='store_true',
-        help='пропускать пустые отзывы'
+        help='не отвечать на пустые отзывы'
+    )
+
+    parser.add_argument(
+        '--skipnotempty',
+        action='store_true',
+        help='не отвечать на не пустые отзывы'
     )
 
     parser.add_argument(

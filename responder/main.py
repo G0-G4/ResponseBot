@@ -15,7 +15,7 @@ from source.api.OzonApi import OzonApi
 from source.api.WildberriesApi import WildberriesApi
 from updaters import *
 
-VERSION = 'v1.5.7'
+VERSION = 'v1.5.8'
 
 args = get_args()
 if args.version:
@@ -73,6 +73,10 @@ if not args.generator or not args.file:
         'не указан способ генерации ответов или файл источник. Проверьте опцию --file и укажите режим генерации ответов')
     exit()
 
+if args.skipnotempty and args.skipempty:
+    logger.warning("нельзя одновременно использовать skipempty и skipnotempty")
+    exit()
+
 if args.generator == 'custom':
     with open(args.file, 'r', encoding='utf-8') as f:
         script = f.read()  # loads answers and UserGenerator
@@ -109,7 +113,7 @@ iterator = API(args)
 bot = Bot(
     iterator,
     GENERATOR,
-    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal, args.skipempty),
+    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal, args.skipempty, args.skipnotempty),
     args.maxanswers,
     WRITER(settings['database']),
     DEMO

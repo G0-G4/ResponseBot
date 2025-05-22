@@ -69,6 +69,25 @@ class AccepterTest(unittest.TestCase):
         self.assertTrue(accepter.accept(comment))
         comment.comment = ''
         self.assertFalse(accepter.accept(comment))
+        comment.comment = '  '
+        self.assertFalse(accepter.accept(comment))
+        comment.comment = '\t'
+        self.assertFalse(accepter.accept(comment))
+        comment.comment = '\n'
+        self.assertFalse(accepter.accept(comment))
+
+    def test_skip_not_empty(self):
+        comment = Comment(None, 2, '', None, None, None, None, None, None, None)
+        accepter = Accepter(0, set(), skip_not_empty=True)
+        self.assertTrue(accepter.accept(comment))
+        comment.comment = '  '
+        self.assertTrue(accepter.accept(comment))
+        comment.comment = '\n'
+        self.assertTrue(accepter.accept(comment))
+        comment.comment = '\t'
+        self.assertTrue(accepter.accept(comment))
+        comment.comment = 'комментарий'
+        self.assertFalse(accepter.accept(comment))
 
 
 if __name__ == '__main__':
