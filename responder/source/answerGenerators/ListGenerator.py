@@ -10,4 +10,6 @@ class ListGenerator(AnswerGenerator):
         super().__init__(answers, substitutions)
 
     def get_answer(self, comment: Comment):
+        if comment.comment.strip() == '' and 'empty' in self.answers[comment.status]:
+            return random.choice(self.answers[comment.status]['empty'][str(comment.star)])
         return random.choice(self.answers[comment.status][str(comment.star)])

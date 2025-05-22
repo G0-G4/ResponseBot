@@ -56,7 +56,7 @@ class AvitoApi(Api):
                 yield Comment(
                     article=feedback['item']['id'],
                     star=feedback['score'],
-                    comment=feedback['text'],
+                    comment=feedback['text'].strip() if feedback['text'] else '',
                     answer=None,
                     date=feedback['createdAt'],
                     name=feedback['item']['title'],

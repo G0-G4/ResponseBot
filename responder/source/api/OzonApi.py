@@ -73,9 +73,13 @@ class OzonApi(Api):
                 yield Comment(
                     article=feedback['product']['offer_id'],
                     star=feedback['rating'],
-                    comment=feedback['text']['positive'] +
-                            ' ' + feedback['text']['negative'] +
-                            ' ' + feedback['text']['comment'],
+                    comment=' '.join([
+                        part for part in [
+                            feedback['text']['positive'],
+                            feedback['text']['negative'],
+                            feedback['text']['comment']
+                        ] if part
+                    ]).strip(),
                     answer=None,
                     date=int(datetime.datetime.strptime(
                         feedback['published_at'], '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()),

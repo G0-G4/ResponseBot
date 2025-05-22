@@ -63,6 +63,13 @@ class AccepterTest(unittest.TestCase):
         comment.status = 'normal'
         self.assertFalse(accepter.accept(comment))
 
+    def test_skip_empty(self):
+        comment = Comment(None, 2, 'комментарий', None, None, None, None, None, None, None)
+        accepter = Accepter(0, set(), skip_empty=True)
+        self.assertTrue(accepter.accept(comment))
+        comment.comment = ''
+        self.assertFalse(accepter.accept(comment))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -15,7 +15,7 @@ from source.api.OzonApi import OzonApi
 from source.api.WildberriesApi import WildberriesApi
 from updaters import *
 
-VERSION = 'v1.5.6'
+VERSION = 'v1.5.7'
 
 args = get_args()
 if args.version:
@@ -109,7 +109,7 @@ iterator = API(args)
 bot = Bot(
     iterator,
     GENERATOR,
-    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal),
+    Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal, args.skipempty),
     args.maxanswers,
     WRITER(settings['database']),
     DEMO

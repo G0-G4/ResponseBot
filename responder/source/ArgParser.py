@@ -186,6 +186,12 @@ def get_args():
     )
 
     parser.add_argument(
+        '--skipempty',
+        action='store_true',
+        help='пропускать пустые отзывы'
+    )
+
+    parser.add_argument(
         '--days',
         type=int,
         help='количество дней на которые надо отвечать в архиве wildberries. По умолчанию 30',

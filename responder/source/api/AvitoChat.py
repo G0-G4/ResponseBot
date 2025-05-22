@@ -71,7 +71,8 @@ class AvitoChat(Api):
                 yield Comment(
                     article=None,
                     star=0,
-                    comment=message['content']['text'] if 'text' in message['content'] else '',
+                    comment=message['content']['text'].strip() if 'text' in message['content'] and message['content'][
+                        'text'] else '',
                     answer=None,
                     date=message['delivered'],
                     name=None,

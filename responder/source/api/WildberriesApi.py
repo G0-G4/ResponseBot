@@ -85,7 +85,7 @@ class WildberriesApi(Api):
         return Comment(
             article=feedback['productDetails']['supplierArticle'],
             star=feedback['productValuation'],
-            comment=feedback['text'],
+            comment=feedback['text'].strip() if feedback['text'] else '',
             answer=None,
             date=int(datetime.datetime.strptime(
                 feedback['createdDate'], "%Y-%m-%dT%H:%M:%S%z").timestamp()),

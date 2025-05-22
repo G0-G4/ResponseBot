@@ -8,11 +8,12 @@ logger = logging.getLogger('source')
 
 class Accepter:
 
-    def __init__(self, star: int, stop_words: set, skip_canceled: bool = False, skip_normal: bool = False):
+    def __init__(self, star: int, stop_words: set, skip_canceled: bool = False, skip_normal: bool = False, skip_empty: bool = False):
         self.star = star
         self.stop_words = stop_words
         self.skip_canceled = skip_canceled
         self.skip_normal = skip_normal
+        self.skip_empty = skip_empty
 
     def accept(self, comment: Comment) -> bool:
         if self.skip_canceled and comment.status == 'canceled':
@@ -26,6 +27,9 @@ class Accepter:
             return False
         if self.stop_word_in(comment.comment):
             logger.info("пропуск т.к. отзыв содержит стоп слово")
+            return False
+        if self.skip_empty and comment.comment.strip() == '':
+            logger.info("пропуск т.к. отзыв пустой")
             return False
         return True
 
