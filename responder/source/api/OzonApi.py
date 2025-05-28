@@ -125,7 +125,7 @@ class OzonApi(Api):
         })
         response = self.session.post(
             self.answer_url, data=payload, headers=self.headers).text
+        time.sleep(self.sleep)
         commited_answers = self.get_answers(comment.helper_id)
         if len(commited_answers['result']) == 0:
-            logger.info('ответ не был сохранен')
             raise Exception('answer was not saved in ozon')
