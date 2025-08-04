@@ -1,5 +1,4 @@
 import datetime
-import json
 import logging
 import time
 from typing import Generator
@@ -96,7 +95,7 @@ class OzonApi(Api):
             "company_type":"seller",
             "review_uuid": review_uuid
         }
-        resp = self.session.post(url, data=json.dumps(payload), headers=self.headers)
+        resp = self.session.post(url, json=payload, headers=self.headers)
         if resp.status_code != 200:
             logger.error("failed to get user name" + resp.text)
             return None
@@ -104,7 +103,7 @@ class OzonApi(Api):
         return data.get("author", {}).get("name", None)
 
     def __get_feedbacks(self, params):
-        response = self.session.post(self.url, data=json.dumps(params), headers=self.headers)
+        response = self.session.post(self.url, json=params, headers=self.headers)
         logger.info(response)
         if response.status_code != 200:
             logger.info(response.text)
@@ -112,25 +111,25 @@ class OzonApi(Api):
         return response
 
     def get_answers(self, uuid):
-        payload = json.dumps({
+        payload = {
             'company_id': self.company_id,
             'company_type': 'seller',
             'review_uuid': uuid
-        })
+        }
         res = self.session.post(self.comment_answers_url,
-                                data=payload, headers=self.headers)
+                                json=payload, headers=self.headers)
         return res.json()
 
     def answer(self, comment: Comment):
-        payload = json.dumps({
+        payload = {
             'company_id': self.company_id,
             'company_type': 'seller',
             'parent_comment_id': 0,
             'review_uuid': comment.helper_id,
             'text': comment.answer
-        })
+        }
         response = self.session.post(
-            self.answer_url, data=payload, headers=self.headers).text
+            self.answer_url, json=payload, headers=self.headers).text
         time.sleep(self.sleep)
         commited_answers = self.get_answers(comment.helper_id)
         if len(commited_answers['result']) == 0:
