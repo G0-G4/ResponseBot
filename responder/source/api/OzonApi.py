@@ -3,9 +3,11 @@ import logging
 import ssl
 import time
 from typing import Generator
+from urllib import response
 
 import browser_cookie3
 import requests
+from playwright.sync_api import sync_playwright
 
 from source.Api import Api
 from source.Comment import Comment
@@ -17,44 +19,46 @@ class OzonApi(Api):
 
     def __init__(self, args) -> None:
         self.sleep = args.shortsleep
-        self.session = requests.Session()
+        self.method = args.ozonrequestmethod
+        if self.method == 'requests':
+            self.session = requests.Session()
         
         # Configure TLS settings similar to browser
-        tls_ciphers = [
-            'TLS_AES_128_GCM_SHA256',
-            'TLS_AES_256_GCM_SHA384', 
-            'TLS_CHACHA20_POLY1305_SHA256',
-            'ECDHE-ECDSA-AES256-GCM-SHA384',
-            'ECDHE-RSA-AES256-GCM-SHA384',
-            'ECDHE-ECDSA-CHACHA20-POLY1305',
-            'ECDHE-RSA-CHACHA20-POLY1305',
-            'ECDHE-ECDSA-AES128-GCM-SHA256',
-            'ECDHE-RSA-AES128-GCM-SHA256',
-            'ECDHE-ECDSA-AES128-SHA256',
-            'ECDHE-RSA-AES128-SHA256',
-            'ECDHE-ECDSA-AES256-SHA',
-            'ECDHE-RSA-AES256-SHA',
-            'ECDHE-ECDSA-AES128-SHA',
-            'ECDHE-RSA-AES128-SHA',
-        ]
-        
-        # Create custom SSL context
-        ssl_context = ssl.create_default_context()
-        ssl_context.options |= ssl.OP_NO_SSLv2
-        ssl_context.options |= ssl.OP_NO_SSLv3
-        ssl_context.options |= ssl.OP_NO_COMPRESSION
-        ssl_context.set_ciphers(':'.join(tls_ciphers))
-        
-        # Create adapter with custom SSL context (compatible with older requests versions)
-        adapter = requests.adapters.HTTPAdapter(max_retries=3)
-        adapter.init_poolmanager(
-            connections=requests.adapters.DEFAULT_POOLSIZE,
-            maxsize=requests.adapters.DEFAULT_POOLSIZE,
-            block=requests.adapters.DEFAULT_POOLBLOCK,
-            ssl_context=ssl_context
-        )
-        self.session.mount('https://', adapter)
-        
+            tls_ciphers = [
+                'TLS_AES_128_GCM_SHA256',
+                'TLS_AES_256_GCM_SHA384',
+                'TLS_CHACHA20_POLY1305_SHA256',
+                'ECDHE-ECDSA-AES256-GCM-SHA384',
+                'ECDHE-RSA-AES256-GCM-SHA384',
+                'ECDHE-ECDSA-CHACHA20-POLY1305',
+                'ECDHE-RSA-CHACHA20-POLY1305',
+                'ECDHE-ECDSA-AES128-GCM-SHA256',
+                'ECDHE-RSA-AES128-GCM-SHA256',
+                'ECDHE-ECDSA-AES128-SHA256',
+                'ECDHE-RSA-AES128-SHA256',
+                'ECDHE-ECDSA-AES256-SHA',
+                'ECDHE-RSA-AES256-SHA',
+                'ECDHE-ECDSA-AES128-SHA',
+                'ECDHE-RSA-AES128-SHA',
+            ]
+
+            # Create custom SSL context
+            ssl_context = ssl.create_default_context()
+            ssl_context.options |= ssl.OP_NO_SSLv2
+            ssl_context.options |= ssl.OP_NO_SSLv3
+            ssl_context.options |= ssl.OP_NO_COMPRESSION
+            ssl_context.set_ciphers(':'.join(tls_ciphers))
+
+            # Create adapter with custom SSL context (compatible with older requests versions)
+            adapter = requests.adapters.HTTPAdapter(max_retries=3)
+            adapter.init_poolmanager(
+                connections=requests.adapters.DEFAULT_POOLSIZE,
+                maxsize=requests.adapters.DEFAULT_POOLSIZE,
+                block=requests.adapters.DEFAULT_POOLBLOCK,
+                ssl_context=ssl_context
+            )
+            self.session.mount('https://', adapter)
+
         self.__load_cookies(args)
         self.url = 'https://seller.ozon.ru/api/v4/review/list'
         self.answer_url = 'https://seller.ozon.ru/api/review/comment/create'
@@ -90,23 +94,68 @@ class OzonApi(Api):
         }
 
     def __load_cookies(self, args):
-        if not args.cookies:
-            self.cookies = browser_cookie3.chrome(domain_name='.ozon.ru')
-            self.session.cookies = self.cookies
+        if self.method == 'requests':
+            if not args.cookies:
+                self.cookies = browser_cookie3.chrome(domain_name='.ozon.ru')
+                self.session.cookies = self.cookies
+            else:
+                for cookie in args.cookies:
+                    self.session.cookies.set(cookie['name'], cookie['value'])
         else:
-            for cookie in args.cookies:
-                self.session.cookies.set(cookie['name'], cookie['value'])
+            self.cookies = args.cookies
+
+    def __enter__(self):
+        if self.method == 'browser':
+            self.playwright = sync_playwright().start()
+            self.browser = self.playwright.chromium.launch(
+                channel='chrome',
+                headless=True,
+                args=[
+                    '--disable-blink-features=AutomationControlled',
+                ]
+            )
+            self.context = self.browser.new_context()
+            converter = {
+                "sameSite": lambda v: 'Strict' if v.lower().strip() == 'strict' else 'Lax' if v.lower().strip() == 'lax' else 'None',
+                "partitionKey": lambda x: ""
+            }
+            cookies = [{k: converter.get(k, lambda x: x)(v) for k, v in cookie.items()} for cookie in self.cookies]
+            self.context.add_cookies(cookies)
+            self.page = self.context.new_page()
+            def on_console(msg):
+                logger.info(f"browser console {msg.text}")
+            self.page.on('console', on_console)
+            self.page.goto("https://seller.ozon.ru/app/reviews")
+            time.sleep(4)
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.method == 'browser':
+            if self.page:
+                self.page.close()
+            if self.context:
+                self.context.close()
+            if self.browser:
+                self.browser.close()
+            if self.playwright:
+                self.playwright.stop()
 
     def comments(self) -> Generator[Comment, None, None]:
         params = self.load_more_params.copy()
-        for comment in self.iterate_comments(params):
-            yield comment
-            time.sleep(self.sleep)
+        if self.method == 'browser':
+            with self:
+                for comment in self.iterate_comments(params):
+                    yield comment
+                    time.sleep(self.sleep)
+        else:
+            for comment in self.iterate_comments(params):
+                yield comment
+                time.sleep(self.sleep)
 
     def iterate_comments(self, params):
         hasnext = True
         while hasnext:
-            feedbacks = self.__get_feedbacks(params).json()
+            feedbacks = self.__get_feedbacks(params)
             for feedback in feedbacks['result']:
                 yield Comment(
                     article=feedback['product']['offer_id'],
@@ -133,20 +182,41 @@ class OzonApi(Api):
             "company_type":"seller",
             "review_uuid": review_uuid
         }
-        resp = self.session.post(url, json=payload, headers=self.headers)
-        if resp.status_code != 200:
-            logger.error("failed to get user name" + resp.text)
-            return None
-        data = resp.json()
-        return data.get("author", {}).get("name", None)
+        resp = self._make_request(url, self.headers, payload)
+        return resp.get("author", {}).get("name", None)
+
+    def _make_request(self, url, headers, payload):
+        if self.method == 'requests':
+            response = self.session.post(url, json=payload, headers=headers)
+            logger.info(response)
+            if response.status_code != 200:
+                raise Exception(f"failed to make request get response {response.text}")
+            logger.debug(response.text)
+            return response.json()
+        else:
+            request_data = {
+                'url': url,
+                'headers': headers,
+                'body': payload
+            }
+            time.sleep(self.sleep)
+            response = self.page.evaluate("""async (data) => {
+                response = await fetch(data.url, {
+                    method: 'POST',
+                    headers: data.headers,
+                    body: JSON.stringify(data.body)
+                }).then(response => response).catch((error) => console.error(error));
+                if (response.ok) {
+                    return response.json()
+                }
+                console.error(response.text());
+                return null;
+            }""", request_data)
+            logger.info(f"response from js {response}")
+            return response
 
     def __get_feedbacks(self, params):
-        response = self.session.post(self.url, json=params, headers=self.headers)
-        logger.info(response)
-        if response.status_code != 200:
-            logger.info(response.text)
-        logger.debug(response.text)
-        return response
+        return self._make_request(self.url, self.headers, params)
 
     def get_answers(self, uuid):
         payload = {
@@ -154,9 +224,7 @@ class OzonApi(Api):
             'company_type': 'seller',
             'review_uuid': uuid
         }
-        res = self.session.post(self.comment_answers_url,
-                                json=payload, headers=self.headers)
-        return res.json()
+        return self._make_request(self.comment_answers_url, self.headers, payload)
 
     def answer(self, comment: Comment):
         payload = {
@@ -166,8 +234,7 @@ class OzonApi(Api):
             'review_uuid': comment.helper_id,
             'text': comment.answer
         }
-        response = self.session.post(
-            self.answer_url, json=payload, headers=self.headers).text
+        self._make_request(self.answer_url, self.headers, payload)
         time.sleep(self.sleep)
         commited_answers = self.get_answers(comment.helper_id)
         if len(commited_answers['result']) == 0:

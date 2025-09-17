@@ -211,4 +211,11 @@ def get_args():
         help='более подробное логирование'
     )
 
+    parser.add_argument(
+        '--ozonrequestmethod',
+        choices=['browser', 'requests'],
+        default='requests',
+        help='method to use for Ozon API requests (browser or requests)'
+    )
+
     return parser.parse_args()
