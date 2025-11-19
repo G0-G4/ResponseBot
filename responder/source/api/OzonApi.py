@@ -18,6 +18,7 @@ logger = logging.getLogger('source')
 class OzonApi(Api):
 
     def __init__(self, args) -> None:
+        self.args = args
         self.sleep = args.shortsleep
         self.method = args.ozonrequestmethod
         if self.method == 'requests':
@@ -109,7 +110,7 @@ class OzonApi(Api):
             self.playwright = sync_playwright().start()
             self.browser = self.playwright.chromium.launch(
                 channel='chrome',
-                headless=True,
+                headless=not self.args.show_browser,
                 args=[
                     '--disable-blink-features=AutomationControlled',
                 ]
@@ -126,7 +127,10 @@ class OzonApi(Api):
                 logger.info(f"browser console {msg.text}")
             self.page.on('console', on_console)
             self.page.goto("https://seller.ozon.ru/app/reviews")
-            time.sleep(4)
+            if self.args.browser_wait_seconds > 0:
+                time.sleep(self.args.browser_wait_seconds)
+            else:
+                input("нажмите enter для продолжения >>> ")
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):

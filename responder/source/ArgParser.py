@@ -218,4 +218,17 @@ def get_args():
         help='method to use for Ozon API requests (browser or requests)'
     )
 
+    parser.add_argument(
+        '--show_browser',
+        action='store_true',
+        help='показывать браузер при активно режиме --ozonrequestmethod browser'
+    )
+
+    parser.add_argument(
+        '--browser_wait_seconds',
+        type=int,
+        default=5,
+        help='время для ожидания запуска браузера. -1 для ожидания нажатия'
+    )
+
     return parser.parse_args()
