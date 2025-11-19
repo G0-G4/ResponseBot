@@ -3,9 +3,7 @@ import logging
 import ssl
 import time
 from typing import Generator
-from urllib import response
 
-import browser_cookie3
 import requests
 from playwright.sync_api import sync_playwright
 
@@ -97,8 +95,7 @@ class OzonApi(Api):
     def __load_cookies(self, args):
         if self.method == 'requests':
             if not args.cookies:
-                self.cookies = browser_cookie3.chrome(domain_name='.ozon.ru')
-                self.session.cookies = self.cookies
+                raise RuntimeError("пожалуйста задайте --cookies")
             else:
                 for cookie in args.cookies:
                     self.session.cookies.set(cookie['name'], cookie['value'])
