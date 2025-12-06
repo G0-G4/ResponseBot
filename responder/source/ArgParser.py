@@ -231,4 +231,11 @@ def get_args():
         help='время для ожидания запуска браузера. -1 для ожидания нажатия'
     )
 
+    parser.add_argument(
+        '--user_data_dir',
+        type=str,
+        default='./settings/user_data',
+        help='время для ожидания запуска браузера. -1 для ожидания нажатия'
+    )
+
     return parser.parse_args()

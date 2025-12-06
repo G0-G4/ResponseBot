@@ -105,21 +105,15 @@ class OzonApi(Api):
     def __enter__(self):
         if self.method == 'browser':
             self.playwright = sync_playwright().start()
-            self.browser = self.playwright.chromium.launch(
+            self.browser = self.playwright.chromium.launch_persistent_context(
                 channel='chrome',
                 headless=not self.args.show_browser,
+                user_data_dir = self.args.user_data_dir,
                 args=[
                     '--disable-blink-features=AutomationControlled',
                 ]
             )
-            self.context = self.browser.new_context()
-            converter = {
-                "sameSite": lambda v: 'Strict' if v.lower().strip() == 'strict' else 'Lax' if v.lower().strip() == 'lax' else 'None',
-                "partitionKey": lambda x: ""
-            }
-            cookies = [{k: converter.get(k, lambda x: x)(v) for k, v in cookie.items()} for cookie in self.cookies]
-            self.context.add_cookies(cookies)
-            self.page = self.context.new_page()
+            self.page = self.browser.new_page()
             def on_console(msg):
                 logger.info(f"browser console {msg.text}")
             self.page.on('console', on_console)
@@ -134,8 +128,6 @@ class OzonApi(Api):
         if self.method == 'browser':
             if self.page:
                 self.page.close()
-            if self.context:
-                self.context.close()
             if self.browser:
                 self.browser.close()
             if self.playwright:
