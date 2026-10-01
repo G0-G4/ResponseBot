@@ -200,7 +200,7 @@ def get_args():
     parser.add_argument(
         '--days',
         type=int,
-        help='количество дней на которые надо отвечать в архиве wildberries. По умолчанию 30',
+        help='глубина архива wildberries в днях. 0 — не обходить архив, только новые отзывы. По умолчанию 30',
         default=30,
         metavar=''
     )

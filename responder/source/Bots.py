@@ -2,7 +2,7 @@ import logging
 import time
 
 from source.Accepter import Accepter
-from source.Api import Api
+from source.Api import Api, NonRetryableApiError
 from source.Comment import Comment
 from source.Writers import Writer
 from source.answerGenerators.AnswerGenerator import AnswerGenerator
@@ -47,6 +47,9 @@ class Bot:
             try:
                 self.api.answer(comment)
                 return True
+            except NonRetryableApiError as e:
+                logger.error(e)
+                break
             except Exception as e:
                 logger.error(e)
                 logger.info(f'пробую ответить еще раз на отзыв {comment.comment[:30]}')
