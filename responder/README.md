@@ -164,3 +164,21 @@ options:
 При удачном обновлении старую версию можно удалить или оставить для возможности отката.
 
 История версий доступна по [адресу](https://github.com/G0-G4/ResponseBot/releases)
+## Сборка
+
+Сборка `main.exe` под Windows (PowerShell, из корня репозитория):
+
+```powershell
+uv sync
+uv run pyinstaller --onefile --name main --icon images\icon.ico `
+  --collect-all pymorphy3 --collect-all pymorphy3_dicts_ru `
+  --copy-metadata pymorphy3_dicts_ru `
+  main.py
+```
+
+Результат — `dist\main.exe`.
+
+- Имя `main` обязательно: автообновление (`updaters.py`) ищет в релизе файл `main.exe`.
+- Флаги для pymorphy3 нужны, потому что словари находятся через метаданные пакета, и без них программа падает при запуске.
+- Браузер в сборку не входит: Ozon использует установленный Google Chrome.
+- `settings\settings.json` в exe не включается, он читается из рабочей папки при запуске.
