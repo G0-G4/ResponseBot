@@ -119,9 +119,9 @@ def get_args():
     )
 
     parser.add_argument(
-        '--timeleft',
+        '--dry-run',
         action='store_true',
-        help='вывести оставшееся время лицензии в днях'
+        help='сформировать ответы без отправки на маркетплейс'
     )
 
     parser.add_argument(

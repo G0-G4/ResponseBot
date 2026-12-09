@@ -18,7 +18,10 @@ class LlmGenerator(AnswerGenerator):
         )
         parser = StrOutputParser()
         chat = GigaChat(
-            credentials=answers["credentials"], verify_ssl_certs=False)
+            credentials=answers["credentials"],
+            verify_ssl_certs=True,
+            ca_bundle_file=answers.get("ca_bundle_file"),
+        )
         self.chain = chat_template | chat | parser
 
     def get_answer(self, comment: Comment):

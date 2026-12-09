@@ -1,9 +1,12 @@
 import json
+import logging
+import os
+import time
+from datetime import datetime
 from sys import exit
 
 import schedule
 
-from simple_license import check_expiring_license, get_current_timestamp, get_time_left
 from source.ArgParser import get_args
 from source.Bots import *
 from source.Writers import *
@@ -13,7 +16,6 @@ from source.api.AvitoApi import AvitoApi
 from source.api.AvitoChat import AvitoChat
 from source.api.OzonApi import OzonApi
 from source.api.WildberriesApi import WildberriesApi
-from updaters import *
 
 VERSION = 'v1.6.2'
 
@@ -24,8 +26,6 @@ if args.version:
 
 if not os.path.exists('logs'):
     os.mkdir('logs')
-
-update_self(VERSION)
 
 format = '| %(filename)s %(funcName)s %(lineno)d | %(levelname)s | %(message)s'
 FORMATTER = logging.Formatter(format)
@@ -42,15 +42,6 @@ file.setFormatter(FORMATTER)
 logger.addHandler(file)
 
 SETTINGS = 'settings/settings.json'
-CURRENT = get_current_timestamp()
-
-logger.info(args)
-with open(SETTINGS, 'r', encoding='utf-8') as f:
-    settings = json.load(f)
-
-if args.timeleft:
-    print('осталось дней - ', get_time_left(settings['email'], settings['key'], CURRENT))
-    exit()
 
 if args.shop is None:
     logger.warning('укажите магазин')
@@ -61,9 +52,9 @@ if args.shop == 'wildberries' and not args.apikey:
     exit()
 
 if args.shop == 'ozon':
-    if not args.cookies:
-        logger.warning(
-            'файл cookies не указан через параметр --cookies. Закройте chrome, чтобы было возможно прочитать стандартный файл.')
+    if args.ozonrequestmethod == 'requests' and not args.cookies:
+        logger.warning('укажите файл cookies через --cookies')
+        exit()
     if not args.companyid:
         logger.warning('укажите id компании через --companyid')
         exit()
@@ -76,6 +67,12 @@ if not args.generator or not args.file:
 if args.skipnotempty and args.skipempty:
     logger.warning("нельзя одновременно использовать skipempty и skipnotempty")
     exit()
+
+try:
+    with open(SETTINGS, 'r', encoding='utf-8') as f:
+        settings = json.load(f)
+except FileNotFoundError:
+    settings = {}
 
 if args.generator == 'custom':
     with open(args.file, 'r', encoding='utf-8') as f:
@@ -105,18 +102,14 @@ match args.generator:
         GENERATOR = ProbabilisticGenerator(answers, {BRAND: args.brand})
 API = {'wildberries': WildberriesApi, 'ozon': OzonApi, 'avito': AvitoApi, 'avitochat': AvitoChat}[args.shop]
 
-# да я знаю, что это взламывается за 3 секунды, но продавцы не будут этим заниматься
-if DEMO := not check_expiring_license(settings['email'], settings['key'], CURRENT):
-    logger.warning('ключ не действителен. Используется демонстрационный режим. Ответы не будут отправлены')
-
 iterator = API(args)
 bot = Bot(
     iterator,
     GENERATOR,
     Accepter(args.fromstar, set(answers['stop_words']), args.skipcanceled, args.skipnormal, args.skipempty, args.skipnotempty),
     args.maxanswers,
-    WRITER(settings['database']),
-    DEMO
+    WRITER(settings.get('database', 'answers')),
+    demo=args.dry_run,
 )
 
 minutes = args.everyminutes

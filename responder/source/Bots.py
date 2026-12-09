@@ -34,7 +34,7 @@ class Bot:
                 if not self.demo:
                     self.answer_with_retry(comment, 3)
                 else:
-                    logger.warning('Демо режим. Ответ не отправлен')
+                    logger.info('Пробный запуск. Ответ не отправлен')
                 logger.info(self.count)
                 self.writer.write(comment)
                 if self.count >= self.maxanswers:

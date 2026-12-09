@@ -1,0 +1,32 @@
+# Python and build outputs
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+/build/
+/dist/
+*.spec
+*.exe
+
+# Local tooling
+.idea/
+*.iml
+.aider*
+node_modules/
+.DS_Store
+
+# Runtime data and credentials
+/logs/
+/settings/
+/answers.csv
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*cookies*.json
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
