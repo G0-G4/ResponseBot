@@ -81,3 +81,7 @@ uv run --locked --group build pyinstaller --onefile --name main --icon images\ic
 ```
 
 Настройки, шаблоны и браузер хранятся отдельно от `main.exe`.
+
+## Лицензия
+
+Исходный код распространяется по [WTFPL версии 2](LICENSE).
