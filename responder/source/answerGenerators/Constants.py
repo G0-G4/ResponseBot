@@ -1,0 +1,2 @@
+NAME = '$name$'
+BRAND = '$brand$'

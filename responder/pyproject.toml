@@ -1,0 +1,19 @@
+[project]
+name = "responder"
+version = "1.6.2"
+description = "Инструмент для автоматизации ответов на отзывы на маркетплейсах"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "gigachat==0.1.31",
+    "langchain-community==0.2.6",
+    "langchain-core==0.2.11",
+    "playwright>=1.56.0",
+    "pymorphy3==2.0.2",
+    "requests==2.31.0",
+    "schedule==1.2.1",
+    "spintax==1.0.4",
+]
+
+[dependency-groups]
+build = ["pyinstaller>=6.16.0"]

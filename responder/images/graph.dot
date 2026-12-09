@@ -1,0 +1,32 @@
+# Place the cursor inside "graph" to get some refactoring options
+# https://edotor.net/
+digraph {
+    "star >= 4", "star = 3", "star < 3" [shape=point]
+    node [shape="box"]
+    greeting -> "star >= 4" [label = "star >= 4"];
+    greeting -> "star = 3" [label = "star = 3"];
+    greeting -> "star < 3" [label = "star < 3"];
+    "star >= 4" -> "4|5" [label = "0.3"];
+    "star >= 4" -> "gratitude" [label = "0.7"];
+    "4|5" -> "main + recommendation" [label = "0.5"];
+    "gratitude" -> "main + recommendation" [label = "0.5"];
+    "star < 3" -> "2|1|0" [label = "0.3"];
+    "star < 3" -> "apologies" [label = "0.7"];
+    "star = 3" -> "3";
+    "main + recommendation" ->"goodbye";
+    "3" ->"goodbye";
+    "2|1|0" ->"goodbye";
+    "apologies" ->"goodbye";
+
+    subgraph{
+        edge [style=invis]
+        rank = same;
+        "star >= 4" -> "star = 3" -> "star = 3" -> "star < 3";
+    }
+
+    subgraph{
+        edge [style=invis]
+        rank = same;
+        "main + recommendation" -> "3" -> "2|1|0" -> "apologies";
+    }
+}
