@@ -28,6 +28,7 @@ jobs:
       - name: Check the build
         shell: pwsh
         run: |
+          $env:PYTHONUTF8 = '1'
           .\dist\main.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\dist\main.exe --win-test

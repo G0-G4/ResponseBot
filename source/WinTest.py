@@ -176,8 +176,17 @@ _CHECKS = (
 )
 
 
+def _use_utf8_stdio() -> None:
+    """Английская консоль Windows использует cp1252 и роняет печать кириллицы."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def run_win_test() -> int:
     """Проверить импорты и вшитые файлы. Сеть и браузер не используются."""
+    _use_utf8_stdio()
     failed = 0
     for name, check in _CHECKS:
         try:
