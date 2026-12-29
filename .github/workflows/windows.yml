@@ -1,0 +1,41 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv and Python 3.12
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Build main.exe
+        shell: pwsh
+        run: |
+          uv sync --locked --group build
+          uv run --locked --group build pyinstaller --onefile --name main --icon images\icon.ico `
+            --add-data "source\certs\russian_trusted_root_ca.pem;certs" `
+            --collect-all pymorphy3 --collect-all pymorphy3_dicts_ru `
+            --copy-metadata pymorphy3_dicts_ru `
+            main.py
+
+      - name: Check the build
+        shell: pwsh
+        run: |
+          .\dist\main.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\main.exe --win-test
+          exit $LASTEXITCODE
+
+      - name: Upload main.exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: main-windows
+          path: dist/main.exe
+          if-no-files-found: error

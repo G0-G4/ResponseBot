@@ -30,3 +30,4 @@ node_modules/
 *.p12
 *.key
 *.pem
+!source/certs/russian_trusted_root_ca.pem

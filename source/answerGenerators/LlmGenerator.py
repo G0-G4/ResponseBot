@@ -4,6 +4,7 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from source.Comment import Comment
 from source.answerGenerators import AnswerGenerator
+from source.certs import bundled_ca_bundle
 
 
 class LlmGenerator(AnswerGenerator):
@@ -19,8 +20,9 @@ class LlmGenerator(AnswerGenerator):
         parser = StrOutputParser()
         chat = GigaChat(
             credentials=answers["credentials"],
+            model=answers.get("model", "GigaChat-2"),
             verify_ssl_certs=True,
-            ca_bundle_file=answers.get("ca_bundle_file"),
+            ca_bundle_file=answers.get("ca_bundle_file") or bundled_ca_bundle(),
         )
         self.chain = chat_template | chat | parser
 

@@ -119,6 +119,12 @@ def get_args():
     )
 
     parser.add_argument(
+        '--win-test',
+        action='store_true',
+        help='проверить импорты и вшитые в сборку файлы, затем выйти',
+    )
+
+    parser.add_argument(
         '--dry-run',
         action='store_true',
         help='сформировать ответы без отправки на маркетплейс'

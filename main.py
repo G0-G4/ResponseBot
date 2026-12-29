@@ -16,13 +16,18 @@ from source.api.AvitoApi import AvitoApi
 from source.api.AvitoChat import AvitoChat
 from source.api.OzonApi import OzonApi
 from source.api.WildberriesApi import WildberriesApi
+from source.updaters import update_self
 
-VERSION = 'v1.6.2'
+VERSION = 'v1.6.3'
 
 args = get_args()
 if args.version:
     print(VERSION)
     exit()
+
+if args.win_test:
+    from source.WinTest import run_win_test
+    exit(run_win_test())
 
 if not os.path.exists('logs'):
     os.mkdir('logs')
@@ -40,6 +45,8 @@ file = logging.FileHandler('logs/' + datetime.now().strftime('%Y-%m-%d-%H-%M-%S'
 file.setLevel(LEVEL)
 file.setFormatter(FORMATTER)
 logger.addHandler(file)
+
+update_self(VERSION)
 
 SETTINGS = 'settings/settings.json'
 
