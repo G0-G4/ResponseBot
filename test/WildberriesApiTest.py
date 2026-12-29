@@ -101,6 +101,68 @@ class WildberriesApiTest(unittest.TestCase):
         self.assertNotIn('data', str(ctx.exception).lower() or 'x')
         self.assertIn('429', str(ctx.exception))
 
+    def test_missing_data_raises(self):
+        api = self._api(days=0)
+        api.session.request.return_value = _json_response(200, {'error': 'shape'})
+        with self.assertRaises(Exception) as ctx:
+            list(api.comments())
+        self.assertIn('нет data', str(ctx.exception))
+
+    def test_archive_stops_when_feedback_is_older_than_days(self):
+        api = self._api(days=1)
+        old = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=10)).strftime(
+            '%Y-%m-%dT%H:%M:%SZ')
+        unanswered = _json_response(200, {'data': {'feedbacks': [_feedback('new-1')]}})
+        empty = _json_response(200, {'data': {'feedbacks': []}})
+        archive = _json_response(200, {'data': {'feedbacks': [
+            _feedback('too-old', created=old),
+            _feedback('should-not-appear'),
+        ]}})
+        api.session.request.side_effect = [unanswered, empty, archive]
+        self.assertEqual(['new-1'], [c.helper_id for c in api.comments()])
+        self.assertEqual(3, api.session.request.call_count)
+
+    def test_archive_skips_answered(self):
+        api = self._api(days=30)
+        unanswered = _json_response(200, {'data': {'feedbacks': []}})
+        archive = _json_response(200, {'data': {'feedbacks': [
+            _feedback('done', answered=True),
+            _feedback('open'),
+        ]}})
+        empty = _json_response(200, {'data': {'feedbacks': []}})
+        api.session.request.side_effect = [unanswered, archive, empty]
+        self.assertEqual(['open'], [c.helper_id for c in api.comments()])
+
+    def test_unanswered_feed_skips_feedback_that_already_has_answer(self):
+        api = self._api(days=0)
+        page = _json_response(200, {'data': {'feedbacks': [
+            _feedback('done', answered=True),
+            _feedback('open'),
+        ]}})
+        empty = _json_response(200, {'data': {'feedbacks': []}})
+        api.session.request.side_effect = [page, empty]
+        self.assertEqual(['open'], [c.helper_id for c in api.comments()])
+
+    def test_repeated_feedback_id_stops_unanswered_loop(self):
+        api = self._api(days=0)
+        page = _json_response(200, {'data': {'feedbacks': [_feedback('same')]}})
+        api.session.request.return_value = page
+        self.assertEqual(['same'], [c.helper_id for c in api.comments()])
+        self.assertEqual(2, api.session.request.call_count)
+
+    def test_archive_error_keeps_new_comments(self):
+        api = self._api(days=30)
+        new = _json_response(200, {'data': {'feedbacks': [_feedback('new-1')]}})
+        empty = _json_response(200, {'data': {'feedbacks': []}})
+        api.session.request.side_effect = [
+            new,
+            empty,
+            requests.Timeout('archive down'),
+            requests.Timeout('archive down'),
+            requests.Timeout('archive down'),
+        ]
+        self.assertEqual(['new-1'], [c.helper_id for c in api.comments()])
+
 
 class ParseWbDateTest(unittest.TestCase):
 
@@ -195,6 +257,59 @@ class WildberriesApiRetryTest(unittest.TestCase):
         with self.assertRaises(NonRetryableApiError):
             api.answer(SimpleNamespace(helper_id='id-1', answer='text'))
         self.assertEqual(api.session.request.call_count, 1)
+
+    def test_5xx_gives_up_after_attempts(self, sleep):
+        api = self._api()
+        api.session.request.return_value = _json_response(503, {'error': 'down'})
+        with self.assertRaises(NonRetryableApiError) as ctx:
+            list(api.comments())
+        self.assertEqual(3, api.session.request.call_count)
+        self.assertIn('503', str(ctx.exception))
+
+    def test_invalid_json_raises(self, sleep):
+        api = self._api()
+        response = _json_response(200, {'data': {}})
+        response.content = b'not-json'
+        response.text = 'not-json'
+        response.json.side_effect = ValueError('bad')
+        api.session.request.return_value = response
+        with self.assertRaises(Exception) as ctx:
+            list(api.comments())
+        self.assertIn('invalid json', str(ctx.exception))
+        self.assertIn('not-json', str(ctx.exception))
+
+    def test_bad_retry_after_uses_backoff(self, sleep):
+        api = self._api()
+        api.session.request.side_effect = [
+            _json_response(429, {}, headers={'Retry-After': 'soon'}),
+            _json_response(200, {'data': {'feedbacks': []}}),
+        ]
+        list(api.comments())
+        self.assertIn(2.0, [call.args[0] for call in sleep.call_args_list])
+
+    def test_empty_bucket_waits_for_reset(self, sleep):
+        api = self._api()
+        api.session.request.return_value = _json_response(
+            200, {'data': {'feedbacks': []}},
+            headers={'X-Ratelimit-Remaining': '0', 'X-Ratelimit-Reset': '3'})
+        list(api.comments())
+        self.assertEqual([3.0], [call.args[0] for call in sleep.call_args_list])
+
+        capped = self._api()
+        capped.session.request.return_value = _json_response(
+            200, {'data': {'feedbacks': []}},
+            headers={'X-Ratelimit-Remaining': '0', 'X-Ratelimit-Reset': '999'})
+        sleep.reset_mock()
+        list(capped.comments())
+        self.assertEqual([120.0], [call.args[0] for call in sleep.call_args_list])
+
+    def test_bad_rate_limit_headers_are_ignored(self, sleep):
+        api = self._api()
+        api.session.request.return_value = _json_response(
+            200, {'data': {'feedbacks': []}},
+            headers={'X-Ratelimit-Remaining': 'nope', 'X-Ratelimit-Reset': 'nope'})
+        list(api.comments())
+        self.assertEqual([], sleep.call_args_list)
 
 
 @patch('source.Bots.time.sleep')

@@ -26,6 +26,8 @@ class Bot:
         self.count = 0
         with self.writer:
             for comment in self.api.comments():
+                if self.count >= self.maxanswers:
+                    break
                 if not self.accepter.accept(comment):
                     logger.info('отзыв пропущен:\n' + str(comment))
                     continue
@@ -37,8 +39,6 @@ class Bot:
                     logger.info('Пробный запуск. Ответ не отправлен')
                 logger.info(self.count)
                 self.writer.write(comment)
-                if self.count >= self.maxanswers:
-                    break
                 self.count += 1
             self.count = 0
 

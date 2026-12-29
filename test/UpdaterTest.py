@@ -102,6 +102,41 @@ class UpdaterTest(unittest.TestCase):
     def test_network_error_does_not_raise(self, _get):
         update_self('v1.6.2')
 
+    @patch('source.updaters.input', return_value='да')
+    @patch('source.updaters.sys.platform', 'win32')
+    @patch('source.updaters.sys.frozen', True, create=True)
+    @patch('source.updaters.requests.get')
+    def test_windows_build_without_exe_does_not_download(self, get, _input):
+        release = _release()
+        release['assets'] = [{
+            'name': 'other.zip',
+            'browser_download_url': 'https://example.test/other.zip',
+        }]
+        get.return_value = _Response(release)
+        with patch('sys.stdout'):
+            update_self('v1.6.2')
+        self.assertEqual(1, get.call_count)
+
+    @patch('source.updaters.input', return_value='да')
+    @patch('source.updaters.sys.platform', 'win32')
+    @patch('source.updaters.sys.frozen', True, create=True)
+    @patch('source.updaters.requests.get')
+    def test_windows_download_failure_keeps_exe(self, get, _input):
+        get.side_effect = [
+            _Response(_release()),
+            _Response(content=b'nope', status_code=500),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            exe_path = os.path.join(directory, 'main.exe')
+            with open(exe_path, 'wb') as exe_file:
+                exe_file.write(b'old-exe')
+            with patch('source.updaters.sys.executable', exe_path), patch('sys.stdout'):
+                update_self('v1.6.2')
+            with open(exe_path, 'rb') as exe_file:
+                self.assertEqual(b'old-exe', exe_file.read())
+            self.assertEqual(['main.exe'], os.listdir(directory))
+        self.assertEqual(2, get.call_count)
+
 
 if __name__ == '__main__':
     unittest.main()

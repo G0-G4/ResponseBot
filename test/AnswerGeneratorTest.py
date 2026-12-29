@@ -56,6 +56,14 @@ class AnswerGeneratorTest(unittest.TestCase):
         comment.status = 'normal'
         self.assertEqual('answer for 5 empty', generator.generate_answer(comment))
 
+    def test_regenerates_until_name_placeholder_is_gone(self):
+        generator = AnswerGenerator({}, {})
+        answers = iter(['привет $name$', 'привет'])
+        generator.get_answer = lambda comment: next(answers)
+        comment = Comment(None, 5, 'текст', None, 0, None, 'wb', None, 'normal', '1')
+        self.assertEqual('привет', generator.generate_answer(comment))
+
 
 if __name__ == '__main__':
     unittest.main()
+
